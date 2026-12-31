@@ -47,6 +47,7 @@ enum ReviewStatus {
 enum Confidence {
   HIGH_OFFICIAL
   MEDIUM_SECONDARY
+  MEDIUM_CONTACTED
   ESTIMATED_PREVIOUS_CYCLE
   UNVERIFIED
 }
@@ -87,8 +88,10 @@ model University {
   verifiedAt  DateTime?
   confidence  Confidence   @default(UNVERIFIED)
   reviewStatus ReviewStatus @default(APPROVED)
-  programs    Program[]
-  supervisors Supervisor[]
+  programs     Program[]
+  scholarships Scholarship[]
+  deadlines    Deadline[]
+  supervisors  Supervisor[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 }
@@ -101,6 +104,7 @@ model Program {
   level              String
   field              String
   targetIntake       String?
+  durationMonths     Int?
   intakeStartDate    DateTime?    @db.Date
   windowTag          WindowTag    @default(IN_WINDOW)
   deadline           DateTime?    @db.Date
@@ -146,6 +150,7 @@ model Program {
 model Scholarship {
   id              String       @id @default(cuid())
   externalKey     String       @unique
+  universityId    String?
   name            String
   provider        String?
   targetCountries String?
@@ -167,6 +172,7 @@ model Scholarship {
   verifiedAt      DateTime?
   confidence      Confidence   @default(UNVERIFIED)
   reviewStatus    ReviewStatus @default(APPROVED)
+  university      University?  @relation(fields: [universityId], references: [id])
   programs        ProgramScholarship[]
   deadlines       Deadline[]
   createdAt       DateTime     @default(now())
@@ -189,6 +195,7 @@ model Deadline {
   title         String
   category      String?
   relatedKey    String?
+  universityId  String?
   programId     String?
   scholarshipId String?
   windowTag     WindowTag    @default(IN_WINDOW)
@@ -201,6 +208,7 @@ model Deadline {
   verifiedAt    DateTime?
   confidence    Confidence   @default(UNVERIFIED)
   reviewStatus  ReviewStatus @default(APPROVED)
+  university    University?  @relation(fields: [universityId], references: [id])
   program       Program?     @relation(fields: [programId], references: [id])
   scholarship   Scholarship? @relation(fields: [scholarshipId], references: [id])
   tasks         Task[]
@@ -221,6 +229,7 @@ model Requirement {
   notes        String?
   sourceUrl    String?
   verifiedAt   DateTime?
+  confidence   Confidence   @default(UNVERIFIED)
   reviewStatus ReviewStatus @default(APPROVED)
   program      Program?     @relation(fields: [programId], references: [id])
 }
@@ -404,6 +413,10 @@ model Supervisor {
   outreachStatus OutreachStatus @default(NOT_CONTACTED)
   lastContactAt DateTime?
   nextAction    String?
+  sourceUrl     String?
+  verifiedAt    DateTime?
+  confidence    Confidence     @default(UNVERIFIED)
+  reviewStatus  ReviewStatus   @default(APPROVED)
   university    University?    @relation(fields: [universityId], references: [id])
 }
 
@@ -542,6 +555,7 @@ enum IngestEntity {
   DEADLINE
   REQUIREMENT
   SOURCE
+  SUPERVISOR
 }
 
 enum IngestOperation {

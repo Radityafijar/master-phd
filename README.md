@@ -4,7 +4,38 @@
 
 ## Project Status
 
-🚧 **In Development** — Agent guidance and PRD documentation set up. UI mockups being generated in Google AI Studio.
+🚧 **In Development** — MVP 1 foundation (schema, auth, seed, layout) is in progress. UI mockups being generated in Google AI Studio.
+
+## Local setup
+
+1. Copy environment variables:
+
+```bash
+cp .env.example .env
+```
+
+2. Start PostgreSQL and set `DATABASE_URL`. Example:
+
+```bash
+createdb master_phd
+```
+
+3. Install, migrate, and seed:
+
+```bash
+npm install
+npx prisma migrate dev
+npx prisma db seed
+npm run dev
+```
+
+Required env vars: `DATABASE_URL`, `APP_URL`, `SESSION_SECRET`, `OWNER_EMAIL`, `OWNER_INITIAL_PASSWORD`. Optional local Viewer bootstrap: `VIEWER_EMAIL`, `VIEWER_INITIAL_PASSWORD`. Set `COOKIE_SECURE=true` behind HTTPS.
+
+Default local accounts after seed (from `.env.example`):
+- Owner: `owner@example.com` / `change-me` (or the values you set)
+- Viewer: `viewer@example.com` / `change-me`
+
+Useful commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`.
 
 ## Stack
 

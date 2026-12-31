@@ -50,5 +50,6 @@ test("viewer can read tasks but cannot mutate them", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Simpan tugas" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Hapus" })).toHaveCount(0);
   await page.goto("/tasks/board");
-  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Kanban Tugas" })).toBeVisible();
+  await expect(page.getByTestId("drag-handle")).toHaveCount(0);
 });

@@ -50,10 +50,7 @@ export async function getDashboardData() {
   const taskTotal = tasks.reduce((sum, row) => sum + row._count.status, 0);
   const taskDone = taskCounts.DONE ?? 0;
   const documentTotal = documents.reduce((sum, row) => sum + row._count.status, 0);
-  const documentReady =
-    (documentCounts.DRAFT_READY ?? 0) +
-    (documentCounts.SUBMITTED ?? 0) +
-    (documentCounts.VERIFIED ?? 0);
+  const documentReady = documentCounts.VERIFIED ?? 0;
 
   return {
     deadlines,
@@ -74,8 +71,13 @@ export async function getDashboardData() {
     documents: {
       total: documentTotal,
       ready: documentReady,
+      complete: documentReady,
       percent:
         documentTotal === 0 ? 0 : Math.round((documentReady / documentTotal) * 100),
+      label:
+        documentTotal === 0
+          ? "0/0 documents complete (0%)"
+          : `${documentReady}/${documentTotal} documents complete (${Math.round((documentReady / documentTotal) * 100)}%)`,
     },
     pendingReviewCount,
   };

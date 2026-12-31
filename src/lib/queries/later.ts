@@ -83,7 +83,19 @@ export async function getApplicationById(id: string) {
 export async function listDocuments() {
   return prisma.document.findMany({
     include: { application: { include: { program: true } } },
-    orderBy: [{ status: "asc" }, { name: "asc" }],
+    orderBy: [{ category: "asc" }, { name: "asc" }],
+  });
+}
+
+export async function listKanbanTasks() {
+  return prisma.task.findMany({
+    include: {
+      milestone: { include: { goal: true } },
+      application: { include: { program: true } },
+      prepModule: true,
+      deadline: true,
+    },
+    orderBy: [{ status: "asc" }, { position: "asc" }, { createdAt: "asc" }],
   });
 }
 

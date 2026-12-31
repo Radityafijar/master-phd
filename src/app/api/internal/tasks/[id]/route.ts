@@ -20,6 +20,7 @@ const patchSchema = z.object({
   applicationId: z.string().optional().nullable(),
   prepModuleId: z.string().optional().nullable(),
   deadlineId: z.string().optional().nullable(),
+  position: z.number().int().min(0).optional(),
 });
 
 const taskInclude = {
@@ -94,6 +95,7 @@ export async function PATCH(
       ...(parsed.data.deadlineId !== undefined
         ? { deadlineId: parsed.data.deadlineId || null }
         : {}),
+      ...(parsed.data.position !== undefined ? { position: parsed.data.position } : {}),
     },
     include: taskInclude,
   });

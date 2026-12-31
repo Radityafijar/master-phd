@@ -23,7 +23,12 @@ export function DeadlineCard({ deadline, past = false }: DeadlineCardProps) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-sm text-slate-500">{formatDateWib(deadline.date)}</p>
-          <h2 className="font-medium text-slate-900">{deadline.title}</h2>
+          <Link
+            href={`/deadlines/${deadline.id}`}
+            className="font-medium text-slate-900 hover:text-indigo-700 hover:underline"
+          >
+            {deadline.title}
+          </Link>
           {deadline.program ? (
             <Link
               href={`/programs/${deadline.program.id}`}

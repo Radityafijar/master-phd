@@ -16,6 +16,11 @@ export type KanbanTask = {
   priority: Priority;
   dueDate: string | Date | null;
   position: number;
+  goalId?: string | null;
+  applicationId?: string | null;
+  prepModuleId?: string | null;
+  blockedBy?: string[];
+  deadlineBadge?: string | null;
 };
 
 export function KanbanCard({
@@ -56,8 +61,22 @@ export function KanbanCard({
         ) : null}
         <div className="min-w-0 flex-1">
           <p className="font-medium text-slate-900">{task.title}</p>
-          <div className="mt-2">
+          <div className="mt-2 flex flex-wrap gap-1">
             <PriorityBadge priority={task.priority} />
+            {task.blockedBy && task.blockedBy.length > 0 ? (
+              <span
+                className="rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700"
+                title={`Blocked by: ${task.blockedBy.join(", ")}`}
+                data-testid="blocked-indicator"
+              >
+                Blocked by: {task.blockedBy.join(", ")}
+              </span>
+            ) : null}
+            {task.deadlineBadge ? (
+              <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] text-slate-600">
+                {task.deadlineBadge}
+              </span>
+            ) : null}
           </div>
           <p className={cn("mt-1 text-xs", overdue ? "font-semibold text-rose-600" : "text-slate-500")}>
             {formatDateWib(task.dueDate)}

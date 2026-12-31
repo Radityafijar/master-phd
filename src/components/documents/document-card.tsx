@@ -5,12 +5,17 @@ import type { DocumentStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DocumentStatusBadge } from "@/components/documents/status-badge";
+import { QuickStatusActions } from "@/components/documents/quick-status-actions";
+import { StatusWorkflow } from "@/components/documents/status-workflow";
+import { Badge } from "@/components/ui/badge";
 import {
   DOCUMENT_CATEGORY_LABELS,
   DOCUMENT_STATUSES,
   DOCUMENT_STATUS_LABELS,
   isDocumentCategory,
 } from "@/lib/document-meta";
+import { isDocumentOverdue } from "@/lib/document-workflow";
 import { formatDateWib } from "@/lib/dates";
 
 export type DocumentCardData = {
@@ -32,6 +37,7 @@ export function DocumentCard({
   applications: Array<{ id: string; label: string }>;
 }) {
   const router = useRouter();
+  const overdue = isDocumentOverdue(document.targetDate, document.status);
 
   async function patch(body: Record<string, string | null>) {
     await fetch(`/api/internal/documents/${document.id}`, {
@@ -49,16 +55,25 @@ export function DocumentCard({
   }
 
   return (
-    <Card data-testid="document-card">
+    <Card data-testid="document-card" data-status={document.status}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold text-slate-900">{document.name}</h3>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <DocumentStatusBadge status={document.status} />
+            {overdue ? (
+              <Badge tone="red" data-testid="overdue-badge">
+                Overdue
+              </Badge>
+            ) : null}
+          </div>
           <p className="mt-1 text-sm text-slate-600">
             {isDocumentCategory(document.category)
               ? DOCUMENT_CATEGORY_LABELS[document.category]
               : document.category}{" "}
             · {DOCUMENT_STATUS_LABELS[document.status]} · {formatDateWib(document.targetDate)}
           </p>
+          <StatusWorkflow status={document.status} />
           {document.application ? (
             <p className="text-xs text-slate-500">{document.application.program.name}</p>
           ) : null}
@@ -77,6 +92,10 @@ export function DocumentCard({
           Hapus
         </Button>
       </div>
+      <QuickStatusActions
+        status={document.status}
+        onChange={(status) => void patch({ status })}
+      />
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <label className="block text-xs text-slate-600">
           Status

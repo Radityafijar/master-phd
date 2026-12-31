@@ -31,7 +31,7 @@ export function KanbanColumn({
       )}
     >
       <h2 className="text-xs font-semibold text-slate-700">
-        {label} · {tasks.length}
+        {label} ({tasks.length})
       </h2>
       <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
         <ul className="mt-3 min-h-16 space-y-2">

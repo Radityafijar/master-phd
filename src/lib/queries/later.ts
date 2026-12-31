@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { startOfTodayUtc, toDateInputValue } from "@/lib/dates";
 import { withGoalProgress } from "@/lib/goal-progress";
 
 export async function listGoals() {
@@ -17,20 +18,33 @@ export async function getGoalById(id: string) {
   return goal ? withGoalProgress(goal) : null;
 }
 
+const taskInclude = {
+  milestone: { include: { goal: true } },
+  application: { include: { program: true } },
+  prepModule: true,
+  deadline: { include: { program: true } },
+  dependsOn: { include: { dependsOn: true } },
+} as const;
+
 export async function listTasks() {
   return prisma.task.findMany({
-    include: {
-      milestone: { include: { goal: true } },
-      application: { include: { program: true } },
-      prepModule: true,
-      deadline: true,
-    },
+    include: taskInclude,
     orderBy: [{ priority: "asc" }, { dueDate: "asc" }, { createdAt: "asc" }],
   });
 }
 
+export async function getTaskById(id: string) {
+  return prisma.task.findUnique({
+    where: { id },
+    include: {
+      ...taskInclude,
+      dependents: { include: { task: true } },
+    },
+  });
+}
+
 export async function listTaskFormOptions() {
-  const [milestones, applications, prepModules, deadlines] = await Promise.all([
+  const [milestones, applications, prepModules, deadlines, goals, tasks] = await Promise.all([
     prisma.milestone.findMany({
       include: { goal: true },
       orderBy: { title: "asc" },
@@ -40,8 +54,17 @@ export async function listTaskFormOptions() {
       orderBy: { updatedAt: "desc" },
     }),
     prisma.prepModule.findMany({ orderBy: { title: "asc" } }),
-    prisma.deadline.findMany({ orderBy: { date: "asc" } }),
+    prisma.deadline.findMany({
+      include: { program: true },
+      orderBy: { date: "asc" },
+    }),
+    prisma.goal.findMany({ orderBy: { title: "asc" } }),
+    prisma.task.findMany({
+      select: { id: true, title: true },
+      orderBy: { title: "asc" },
+    }),
   ]);
+  const today = startOfTodayUtc();
 
   return {
     milestones: milestones.map((item) => ({
@@ -54,7 +77,15 @@ export async function listTaskFormOptions() {
       label: `${item.program.name} · ${item.intake ?? "Intake"}`,
     })),
     prepModules: prepModules.map((item) => ({ id: item.id, title: item.title })),
-    deadlines: deadlines.map((item) => ({ id: item.id, title: item.title })),
+    deadlines: deadlines.map((item) => ({
+      id: item.id,
+      title: item.title,
+      date: toDateInputValue(item.date),
+      past: item.date < today,
+      programName: item.program?.name ?? null,
+    })),
+    goals: goals.map((item) => ({ id: item.id, title: item.title })),
+    tasks,
   };
 }
 
@@ -89,12 +120,7 @@ export async function listDocuments() {
 
 export async function listKanbanTasks() {
   return prisma.task.findMany({
-    include: {
-      milestone: { include: { goal: true } },
-      application: { include: { program: true } },
-      prepModule: true,
-      deadline: true,
-    },
+    include: taskInclude,
     orderBy: [{ status: "asc" }, { position: "asc" }, { createdAt: "asc" }],
   });
 }
@@ -135,9 +161,17 @@ export async function listSupervisors() {
 
 export async function listFamilySupportPrograms() {
   return prisma.program.findMany({
-    where: { familySupport: { not: null } },
+    where: {
+      OR: [{ familySupport: { not: null } }, { remoteWorkRule: { not: null } }],
+    },
     include: { university: true },
     orderBy: [{ fundingPriority: "asc" }, { name: "asc" }],
+  });
+}
+
+export async function listBudgetItems() {
+  return prisma.budgetItem.findMany({
+    orderBy: [{ category: "asc" }, { createdAt: "asc" }],
   });
 }
 

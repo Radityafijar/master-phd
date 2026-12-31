@@ -47,6 +47,7 @@ enum ReviewStatus {
 enum Confidence {
   HIGH_OFFICIAL
   MEDIUM_SECONDARY
+  MEDIUM_CONTACTED
   ESTIMATED_PREVIOUS_CYCLE
   UNVERIFIED
 }
@@ -83,12 +84,18 @@ model University {
   status      String?
   strengths   String?
   officialUrl String?
+  outreachRules String?
+  contactPolicyUrl String?
   excluded    Boolean      @default(false)
   verifiedAt  DateTime?
   confidence  Confidence   @default(UNVERIFIED)
   reviewStatus ReviewStatus @default(APPROVED)
-  programs    Program[]
-  supervisors Supervisor[]
+  programs     Program[]
+  scholarships Scholarship[]
+  deadlines    Deadline[]
+  supervisors  Supervisor[]
+  labs         Lab[]
+  tips         Tip[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 }
@@ -101,6 +108,7 @@ model Program {
   level              String
   field              String
   targetIntake       String?
+  durationMonths     Int?
   intakeStartDate    DateTime?    @db.Date
   windowTag          WindowTag    @default(IN_WINDOW)
   deadline           DateTime?    @db.Date
@@ -136,6 +144,9 @@ model Program {
   deadlines          Deadline[]
   applications       Application[]
   scholarships       ProgramScholarship[]
+  supervisors        ProgramSupervisor[]
+  researchAreas      ProgramResearchArea[]
+  tips               Tip[]
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
 
@@ -146,6 +157,7 @@ model Program {
 model Scholarship {
   id              String       @id @default(cuid())
   externalKey     String       @unique
+  universityId    String?
   name            String
   provider        String?
   targetCountries String?
@@ -167,8 +179,10 @@ model Scholarship {
   verifiedAt      DateTime?
   confidence      Confidence   @default(UNVERIFIED)
   reviewStatus    ReviewStatus @default(APPROVED)
+  university      University?  @relation(fields: [universityId], references: [id])
   programs        ProgramScholarship[]
   deadlines       Deadline[]
+  tips            Tip[]
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 }
@@ -189,6 +203,7 @@ model Deadline {
   title         String
   category      String?
   relatedKey    String?
+  universityId  String?
   programId     String?
   scholarshipId String?
   windowTag     WindowTag    @default(IN_WINDOW)
@@ -201,6 +216,7 @@ model Deadline {
   verifiedAt    DateTime?
   confidence    Confidence   @default(UNVERIFIED)
   reviewStatus  ReviewStatus @default(APPROVED)
+  university    University?  @relation(fields: [universityId], references: [id])
   program       Program?     @relation(fields: [programId], references: [id])
   scholarship   Scholarship? @relation(fields: [scholarshipId], references: [id])
   tasks         Task[]
@@ -221,6 +237,7 @@ model Requirement {
   notes        String?
   sourceUrl    String?
   verifiedAt   DateTime?
+  confidence   Confidence   @default(UNVERIFIED)
   reviewStatus ReviewStatus @default(APPROVED)
   program      Program?     @relation(fields: [programId], references: [id])
 }
@@ -345,6 +362,7 @@ model Application {
   stageHistory  ApplicationStageEvent[]
   documents     Document[]
   tasks         Task[]
+  outreachAttempts OutreachAttempt[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 }
@@ -391,20 +409,223 @@ enum OutreachStatus {
   DECLINED
 }
 
+enum AcceptingStudents {
+  YES
+  NO
+  UNKNOWN
+  WAITLIST
+}
+
+model Lab {
+  id              String       @id @default(cuid())
+  externalKey     String       @unique
+  universityId    String
+  name            String
+  department      String?
+  researchSummary String?
+  websiteUrl      String?
+  sourceUrl       String?
+  verifiedAt      DateTime?
+  confidence      Confidence   @default(UNVERIFIED)
+  reviewStatus    ReviewStatus @default(APPROVED)
+  university      University   @relation(fields: [universityId], references: [id])
+  supervisors     Supervisor[]
+  researchAreas   LabResearchArea[]
+  researchIdeas   ResearchIdea[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model ResearchArea {
+  id           String       @id @default(cuid())
+  externalKey  String       @unique
+  name         String
+  description  String?
+  sourceUrl    String?
+  verifiedAt   DateTime?
+  confidence   Confidence   @default(UNVERIFIED)
+  reviewStatus ReviewStatus @default(APPROVED)
+  supervisors  SupervisorResearchArea[]
+  labs         LabResearchArea[]
+  programs     ProgramResearchArea[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
 model Supervisor {
+  id                 String            @id @default(cuid())
+  externalKey        String?           @unique
+  name               String
+  universityId       String?
+  labId              String?
+  department         String?
+  researchAreas      String?
+  profileUrl         String?
+  contactUrl         String?
+  email              String?
+  fitNote            String?
+  acceptingStudents  AcceptingStudents @default(UNKNOWN)
+  rankingScore       Int?
+  outreachStatus     OutreachStatus    @default(NOT_CONTACTED)
+  lastContactAt      DateTime?
+  nextAction         String?
+  sourceUrl          String?
+  verifiedAt         DateTime?
+  confidence         Confidence        @default(UNVERIFIED)
+  reviewStatus       ReviewStatus      @default(APPROVED)
+  university         University?       @relation(fields: [universityId], references: [id])
+  lab                Lab?              @relation(fields: [labId], references: [id])
+  publications       Publication[]
+  programs           ProgramSupervisor[]
+  areas              SupervisorResearchArea[]
+  researchIdeas      ResearchIdea[]
+  outreachAttempts   OutreachAttempt[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model Publication {
+  id           String       @id @default(cuid())
+  externalKey  String       @unique
+  supervisorId String
+  title        String
+  year         Int?
+  venue        String?
+  url          String?
+  doi          String?
+  sourceUrl    String?
+  verifiedAt   DateTime?
+  confidence   Confidence   @default(UNVERIFIED)
+  reviewStatus ReviewStatus @default(APPROVED)
+  supervisor   Supervisor   @relation(fields: [supervisorId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model ProgramSupervisor {
+  programId    String
+  supervisorId String
+  program      Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  supervisor   Supervisor @relation(fields: [supervisorId], references: [id], onDelete: Cascade)
+
+  @@id([programId, supervisorId])
+}
+
+model SupervisorResearchArea {
+  supervisorId   String
+  researchAreaId String
+  supervisor     Supervisor   @relation(fields: [supervisorId], references: [id], onDelete: Cascade)
+  researchArea   ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+
+  @@id([supervisorId, researchAreaId])
+}
+
+model LabResearchArea {
+  labId          String
+  researchAreaId String
+  lab            Lab          @relation(fields: [labId], references: [id], onDelete: Cascade)
+  researchArea   ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+
+  @@id([labId, researchAreaId])
+}
+
+model ProgramResearchArea {
+  programId      String
+  researchAreaId String
+  program        Program      @relation(fields: [programId], references: [id], onDelete: Cascade)
+  researchArea   ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+
+  @@id([programId, researchAreaId])
+}
+
+model ResearchIdea {
+  id           String       @id @default(cuid())
+  externalKey  String       @unique
+  title        String
+  rationale    String
+  profileFit   String?
+  supervisorId String?
+  labId        String?
+  sourceUrl    String?
+  verifiedAt   DateTime?
+  confidence   Confidence   @default(UNVERIFIED)
+  reviewStatus ReviewStatus @default(APPROVED)
+  supervisor   Supervisor?  @relation(fields: [supervisorId], references: [id])
+  lab          Lab?         @relation(fields: [labId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model OutreachAttempt {
   id            String         @id @default(cuid())
   externalKey   String?        @unique
-  name          String
+  supervisorId  String
+  applicationId String?
+  channel       String?
+  status        OutreachStatus @default(EMAIL_SENT)
+  contactedAt   DateTime
+  repliedAt     DateTime?
+  replySummary  String?
+  notes         String?
+  sourceUrl     String?
+  verifiedAt    DateTime?
+  confidence    Confidence     @default(UNVERIFIED)
+  reviewStatus  ReviewStatus   @default(APPROVED)
+  supervisor    Supervisor     @relation(fields: [supervisorId], references: [id], onDelete: Cascade)
+  application   Application?   @relation(fields: [applicationId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+enum TipCategory {
+  SOP
+  INTERVIEW
+  SUPERVISOR_CONTACT
+  FAMILY_LIFE
+  COST
+  TEST_PREP
+  OTHER
+}
+
+model Community {
+  id           String       @id @default(cuid())
+  externalKey  String       @unique
+  name         String
+  kind         String?
+  url          String?
+  country      String?
+  notes        String?
+  sourceUrl    String?
+  verifiedAt   DateTime?
+  confidence   Confidence   @default(UNVERIFIED)
+  reviewStatus ReviewStatus @default(APPROVED)
+  tips         Tip[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Tip {
+  id            String       @id @default(cuid())
+  externalKey   String       @unique
+  title         String
+  summary       String
+  category      TipCategory  @default(OTHER)
+  author        String?
+  language      String?
   universityId  String?
-  department    String?
-  researchAreas String?
-  profileUrl    String?
-  email         String?
-  fitNote       String?
-  outreachStatus OutreachStatus @default(NOT_CONTACTED)
-  lastContactAt DateTime?
-  nextAction    String?
-  university    University?    @relation(fields: [universityId], references: [id])
+  programId     String?
+  scholarshipId String?
+  communityId   String?
+  sourceUrl     String?
+  verifiedAt    DateTime?
+  confidence    Confidence   @default(UNVERIFIED)
+  reviewStatus  ReviewStatus @default(APPROVED)
+  university    University?  @relation(fields: [universityId], references: [id])
+  program       Program?     @relation(fields: [programId], references: [id])
+  scholarship   Scholarship? @relation(fields: [scholarshipId], references: [id])
+  community     Community?   @relation(fields: [communityId], references: [id])
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 }
 
 // ---------- Learning prep ----------
@@ -542,6 +763,14 @@ enum IngestEntity {
   DEADLINE
   REQUIREMENT
   SOURCE
+  SUPERVISOR
+  LAB
+  PUBLICATION
+  RESEARCH_AREA
+  RESEARCH_IDEA
+  OUTREACH_ATTEMPT
+  COMMUNITY
+  TIP
 }
 
 enum IngestOperation {

@@ -82,5 +82,21 @@ describe("seed data", () => {
     expect(await prisma.program.count()).toBe(firstCounts.programs);
     expect(await prisma.scholarship.count()).toBe(firstCounts.scholarships);
     expect(await prisma.deadline.count()).toBe(firstCounts.deadlines);
+
+    const sampleSupervisor = await prisma.supervisor.findUnique({
+      where: { externalKey: "SUP-SAMPLE-KAUST-01" },
+      include: { lab: true, publications: true, programs: true },
+    });
+    expect(sampleSupervisor?.name).toContain("[SAMPLE]");
+    expect(sampleSupervisor?.lab?.externalKey).toBe("LAB-SAMPLE-KAUST-CS");
+    expect(sampleSupervisor?.publications.length).toBeGreaterThan(0);
+    expect(sampleSupervisor?.programs.length).toBeGreaterThan(0);
+
+    const sampleTip = await prisma.tip.findUnique({
+      where: { externalKey: "TIP-SAMPLE-SOP" },
+      include: { community: true },
+    });
+    expect(sampleTip?.title).toContain("[SAMPLE]");
+    expect(sampleTip?.community?.name).toContain("KAUSTINA");
   });
 });

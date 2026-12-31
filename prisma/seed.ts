@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { PrismaClient, type Confidence, type WindowTag } from "@prisma/client";
+import {
+  PrismaClient,
+  type AcceptingStudents,
+  type Confidence,
+  type OutreachStatus,
+  type TipCategory,
+  type WindowTag,
+} from "@prisma/client";
 import { hashPassword } from "../src/lib/password";
 
 const prisma = new PrismaClient();
@@ -91,6 +98,88 @@ type SeedFile = {
   programScholarships: { programKey: string; scholarshipKey: string }[];
   deadlines: SeedDeadline[];
   requirements: SeedRequirement[];
+  communities?: Array<{
+    externalKey: string;
+    name: string;
+    kind?: string | null;
+    url?: string | null;
+    country?: string | null;
+    notes?: string | null;
+    confidence: Confidence;
+  }>;
+  labs?: Array<{
+    externalKey: string;
+    universityKey: string;
+    name: string;
+    department?: string | null;
+    researchSummary?: string | null;
+    websiteUrl?: string | null;
+    confidence: Confidence;
+  }>;
+  researchAreas?: Array<{
+    externalKey: string;
+    name: string;
+    description?: string | null;
+    confidence: Confidence;
+  }>;
+  supervisors?: Array<{
+    externalKey: string;
+    universityKey?: string | null;
+    labKey?: string | null;
+    name: string;
+    department?: string | null;
+    email?: string | null;
+    contactUrl?: string | null;
+    acceptingStudents?: AcceptingStudents;
+    rankingScore?: number | null;
+    fitNote?: string | null;
+    confidence: Confidence;
+  }>;
+  publications?: Array<{
+    externalKey: string;
+    supervisorKey: string;
+    title: string;
+    year?: number | null;
+    venue?: string | null;
+    url?: string | null;
+    doi?: string | null;
+    confidence: Confidence;
+  }>;
+  programSupervisors?: Array<{ programKey: string; supervisorKey: string }>;
+  supervisorResearchAreas?: Array<{ supervisorKey: string; areaKey: string }>;
+  labResearchAreas?: Array<{ labKey: string; areaKey: string }>;
+  programResearchAreas?: Array<{ programKey: string; areaKey: string }>;
+  researchIdeas?: Array<{
+    externalKey: string;
+    title: string;
+    rationale: string;
+    profileFit?: string | null;
+    supervisorKey?: string | null;
+    labKey?: string | null;
+    confidence: Confidence;
+  }>;
+  outreachAttempts?: Array<{
+    externalKey: string;
+    supervisorKey: string;
+    channel?: string | null;
+    status: OutreachStatus;
+    contactedAt: string;
+    notes?: string | null;
+    confidence: Confidence;
+  }>;
+  tips?: Array<{
+    externalKey: string;
+    title: string;
+    summary: string;
+    category: TipCategory;
+    author?: string | null;
+    language?: string | null;
+    universityKey?: string | null;
+    programKey?: string | null;
+    scholarshipKey?: string | null;
+    communityKey?: string | null;
+    confidence: Confidence;
+  }>;
 };
 
 function parseDate(value?: string | null): Date | null {
@@ -298,6 +387,240 @@ async function main() {
       where: { externalKey: requirement.externalKey },
       update: payload,
       create: { externalKey: requirement.externalKey, ...payload },
+    });
+  }
+
+  for (const community of data.communities ?? []) {
+    const payload = {
+      name: community.name,
+      kind: community.kind ?? null,
+      url: community.url ?? null,
+      country: community.country ?? null,
+      notes: community.notes ?? null,
+      confidence: community.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.community.upsert({
+      where: { externalKey: community.externalKey },
+      update: payload,
+      create: { externalKey: community.externalKey, ...payload },
+    });
+  }
+
+  for (const lab of data.labs ?? []) {
+    const universityId = universityIdByKey.get(lab.universityKey);
+    if (!universityId) {
+      throw new Error(`Unknown university ${lab.universityKey}`);
+    }
+    const payload = {
+      universityId,
+      name: lab.name,
+      department: lab.department ?? null,
+      researchSummary: lab.researchSummary ?? null,
+      websiteUrl: lab.websiteUrl ?? null,
+      confidence: lab.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.lab.upsert({
+      where: { externalKey: lab.externalKey },
+      update: payload,
+      create: { externalKey: lab.externalKey, ...payload },
+    });
+  }
+
+  for (const area of data.researchAreas ?? []) {
+    const payload = {
+      name: area.name,
+      description: area.description ?? null,
+      confidence: area.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.researchArea.upsert({
+      where: { externalKey: area.externalKey },
+      update: payload,
+      create: { externalKey: area.externalKey, ...payload },
+    });
+  }
+
+  const labs = await prisma.lab.findMany();
+  const labIdByKey = new Map(labs.map((item) => [item.externalKey, item.id]));
+
+  for (const supervisor of data.supervisors ?? []) {
+    const payload = {
+      name: supervisor.name,
+      universityId: supervisor.universityKey
+        ? (universityIdByKey.get(supervisor.universityKey) ?? null)
+        : null,
+      labId: supervisor.labKey ? (labIdByKey.get(supervisor.labKey) ?? null) : null,
+      department: supervisor.department ?? null,
+      email: supervisor.email ?? null,
+      contactUrl: supervisor.contactUrl ?? null,
+      acceptingStudents: supervisor.acceptingStudents ?? "UNKNOWN",
+      rankingScore: supervisor.rankingScore ?? null,
+      fitNote: supervisor.fitNote ?? null,
+      confidence: supervisor.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.supervisor.upsert({
+      where: { externalKey: supervisor.externalKey },
+      update: payload,
+      create: { externalKey: supervisor.externalKey, ...payload },
+    });
+  }
+
+  const supervisors = await prisma.supervisor.findMany();
+  const supervisorIdByKey = new Map(
+    supervisors
+      .filter((item) => item.externalKey)
+      .map((item) => [item.externalKey!, item.id]),
+  );
+  const areas = await prisma.researchArea.findMany();
+  const areaIdByKey = new Map(areas.map((item) => [item.externalKey, item.id]));
+  const communities = await prisma.community.findMany();
+  const communityIdByKey = new Map(
+    communities.map((item) => [item.externalKey, item.id]),
+  );
+
+  for (const publication of data.publications ?? []) {
+    const supervisorId = supervisorIdByKey.get(publication.supervisorKey);
+    if (!supervisorId) {
+      throw new Error(`Unknown supervisor ${publication.supervisorKey}`);
+    }
+    const payload = {
+      supervisorId,
+      title: publication.title,
+      year: publication.year ?? null,
+      venue: publication.venue ?? null,
+      url: publication.url ?? null,
+      doi: publication.doi ?? null,
+      confidence: publication.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.publication.upsert({
+      where: { externalKey: publication.externalKey },
+      update: payload,
+      create: { externalKey: publication.externalKey, ...payload },
+    });
+  }
+
+  for (const link of data.programSupervisors ?? []) {
+    const programId = programIdByKey.get(link.programKey);
+    const supervisorId = supervisorIdByKey.get(link.supervisorKey);
+    if (!programId || !supervisorId) {
+      throw new Error(`Invalid program-supervisor link ${link.programKey}`);
+    }
+    await prisma.programSupervisor.upsert({
+      where: { programId_supervisorId: { programId, supervisorId } },
+      update: {},
+      create: { programId, supervisorId },
+    });
+  }
+
+  for (const link of data.supervisorResearchAreas ?? []) {
+    const supervisorId = supervisorIdByKey.get(link.supervisorKey);
+    const researchAreaId = areaIdByKey.get(link.areaKey);
+    if (!supervisorId || !researchAreaId) {
+      throw new Error(`Invalid supervisor-area link ${link.supervisorKey}`);
+    }
+    await prisma.supervisorResearchArea.upsert({
+      where: {
+        supervisorId_researchAreaId: { supervisorId, researchAreaId },
+      },
+      update: {},
+      create: { supervisorId, researchAreaId },
+    });
+  }
+
+  for (const link of data.labResearchAreas ?? []) {
+    const labId = labIdByKey.get(link.labKey);
+    const researchAreaId = areaIdByKey.get(link.areaKey);
+    if (!labId || !researchAreaId) {
+      throw new Error(`Invalid lab-area link ${link.labKey}`);
+    }
+    await prisma.labResearchArea.upsert({
+      where: { labId_researchAreaId: { labId, researchAreaId } },
+      update: {},
+      create: { labId, researchAreaId },
+    });
+  }
+
+  for (const link of data.programResearchAreas ?? []) {
+    const programId = programIdByKey.get(link.programKey);
+    const researchAreaId = areaIdByKey.get(link.areaKey);
+    if (!programId || !researchAreaId) {
+      throw new Error(`Invalid program-area link ${link.programKey}`);
+    }
+    await prisma.programResearchArea.upsert({
+      where: { programId_researchAreaId: { programId, researchAreaId } },
+      update: {},
+      create: { programId, researchAreaId },
+    });
+  }
+
+  for (const idea of data.researchIdeas ?? []) {
+    const payload = {
+      title: idea.title,
+      rationale: idea.rationale,
+      profileFit: idea.profileFit ?? null,
+      supervisorId: idea.supervisorKey
+        ? (supervisorIdByKey.get(idea.supervisorKey) ?? null)
+        : null,
+      labId: idea.labKey ? (labIdByKey.get(idea.labKey) ?? null) : null,
+      confidence: idea.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.researchIdea.upsert({
+      where: { externalKey: idea.externalKey },
+      update: payload,
+      create: { externalKey: idea.externalKey, ...payload },
+    });
+  }
+
+  for (const attempt of data.outreachAttempts ?? []) {
+    const supervisorId = supervisorIdByKey.get(attempt.supervisorKey);
+    if (!supervisorId) {
+      throw new Error(`Unknown supervisor ${attempt.supervisorKey}`);
+    }
+    const payload = {
+      supervisorId,
+      channel: attempt.channel ?? null,
+      status: attempt.status,
+      contactedAt: new Date(attempt.contactedAt),
+      notes: attempt.notes ?? null,
+      confidence: attempt.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.outreachAttempt.upsert({
+      where: { externalKey: attempt.externalKey },
+      update: payload,
+      create: { externalKey: attempt.externalKey, ...payload },
+    });
+  }
+
+  for (const tip of data.tips ?? []) {
+    const payload = {
+      title: tip.title,
+      summary: tip.summary,
+      category: tip.category,
+      author: tip.author ?? null,
+      language: tip.language ?? null,
+      universityId: tip.universityKey
+        ? (universityIdByKey.get(tip.universityKey) ?? null)
+        : null,
+      programId: tip.programKey ? (programIdByKey.get(tip.programKey) ?? null) : null,
+      scholarshipId: tip.scholarshipKey
+        ? (scholarshipIdByKey.get(tip.scholarshipKey) ?? null)
+        : null,
+      communityId: tip.communityKey
+        ? (communityIdByKey.get(tip.communityKey) ?? null)
+        : null,
+      confidence: tip.confidence,
+      reviewStatus: "APPROVED" as const,
+    };
+    await prisma.tip.upsert({
+      where: { externalKey: tip.externalKey },
+      update: payload,
+      create: { externalKey: tip.externalKey, ...payload },
     });
   }
 }

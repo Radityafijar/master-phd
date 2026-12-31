@@ -76,15 +76,17 @@ grad-school-pm/
 ## 4. Skema Database
 Lihat `prisma/schema.prisma` (divalidasi dengan Prisma 6). Ringkasan entitas:
 - Auth: User, Session
-- Riset: University, Program, Scholarship, ProgramScholarship, Deadline, Requirement, Source
+- Riset: University, Program, Scholarship, ProgramScholarship, Deadline, Requirement, Source, Lab, ResearchArea, Supervisor, Publication, ProgramSupervisor, SupervisorResearchArea, LabResearchArea, ProgramResearchArea, ResearchIdea, OutreachAttempt, Community, Tip
 - PM: Goal, Milestone, Task, TaskDependency, ChecklistItem
-- Aplikasi: Application, ApplicationStageEvent, Document, Supervisor
+- Aplikasi: Application, ApplicationStageEvent, Document
 - Prep: PrepModule, StudySession, MockTest
 - Integrasi: WorkerClient, ResearchJob, WebhookDelivery, IngestBatch, ReviewItem, AuditLog, RequestNonce
 
 Setiap entitas riset memiliki `sourceUrl`, `verifiedAt`, `confidence`, `reviewStatus`.
 
 Program, Scholarship, dan Deadline memiliki `fundingPriority` integer 1–6 (1 = fellowship institusi penuh, 2 = pemerintah negara tujuan/konsorsium, 3 = beasiswa institusi kompetitif lainnya, 4 = parsial, 5 = BPI, 6 = LPDP). Program juga menyimpan `fitScoreBase`, `fundingScoreAdjustment`, `primaryNonLpdpFunding`, dan `fundingSourceUrl`. Filter API: `GET /api/internal/programs?fundingPriority=1,2&sort=fundingPriority` dan parameter serupa untuk scholarships. Jika database sudah dibuat dari skema sebelumnya, jalankan migrasi Prisma baru.
+
+Scholarship dan Deadline boleh tidak terikat satu universitas (`universityId` nullable), misalnya Australia Awards. Program tetap wajib punya University. Supervisor wajib/opsional terhubung ke University dan opsional ke Lab. Setiap entitas riset yang dapat di-ingest menyimpan `externalKey`, `sourceUrl`, `verifiedAt`, `confidence`, dan `reviewStatus`.
 
 ### ERD
 ```mermaid
@@ -93,6 +95,27 @@ erDiagram
   User ||--o{ Task : assigned
   University ||--o{ Program : offers
   University ||--o{ Supervisor : employs
+  University ||--o{ Lab : hosts
+  University ||--o{ Tip : tagged
+  University ||--o{ Scholarship : optional
+  University ||--o{ Deadline : optional
+  Lab ||--o{ Supervisor : contains
+  Lab ||--o{ LabResearchArea : tagged
+  Lab ||--o{ ResearchIdea : inspires
+  Supervisor ||--o{ Publication : writes
+  Supervisor ||--o{ ProgramSupervisor : supervises
+  Supervisor ||--o{ SupervisorResearchArea : tagged
+  Supervisor ||--o{ ResearchIdea : proposes
+  Supervisor ||--o{ OutreachAttempt : contacted
+  Program ||--o{ ProgramSupervisor : supervised_by
+  Program ||--o{ ProgramResearchArea : tagged
+  Program ||--o{ Tip : tagged
+  ResearchArea ||--o{ SupervisorResearchArea : labels
+  ResearchArea ||--o{ LabResearchArea : labels
+  ResearchArea ||--o{ ProgramResearchArea : labels
+  Community ||--o{ Tip : publishes
+  Scholarship ||--o{ Tip : tagged
+  Application ||--o{ OutreachAttempt : related
   Program ||--o{ Requirement : requires
   Program ||--o{ Deadline : has
   Program ||--o{ Application : tracked_by
@@ -246,7 +269,28 @@ Retry dengan backoff (1m, 5m, 30m, 2h, maks 5 kali); dicatat di WebhookDelivery.
   ]
 }
 ```
-Entitas yang didukung: `university`, `program`, `scholarship`, `deadline`, `requirement`, `source`. Kunci upsert idempoten: `externalKey` per entitas (mis. PRG-001, SCH-AAS, DL-035).
+Entitas yang didukung: `university`, `program`, `scholarship`, `deadline`, `requirement`, `source`, `supervisor`, `lab`, `publication`, `research_area`, `research_idea`, `outreach_attempt`, `community`, `tip`. Kunci upsert idempoten: `externalKey` per entitas (mis. PRG-001, SCH-AAS, DL-035, SUP-001, LAB-001, TIP-001). Relasi many-to-many (`program_supervisor`, `supervisor_research_area`, `lab_research_area`, `program_research_area`) dikirim di `data` entitas induk atau sebagai daftar kunci terkait, lalu ditulis saat review disetujui.
+
+Contoh item supervisor:
+```json
+{
+  "entity": "supervisor",
+  "operation": "upsert",
+  "externalKey": "SUP-001",
+  "data": {
+    "name": "Sample Supervisor",
+    "universityKey": "UNI-KAUST",
+    "labKey": "LAB-001",
+    "acceptingStudents": "UNKNOWN",
+    "rankingScore": 80,
+    "programKeys": ["PRG-KAUST-MS-CS"],
+    "researchAreaKeys": ["AREA-ML"]
+  },
+  "sourceUrl": "https://example.edu/faculty/sample",
+  "verifiedAt": "2027-06-01",
+  "confidence": "UNVERIFIED"
+}
+```
 
 Respons 202:
 ```json

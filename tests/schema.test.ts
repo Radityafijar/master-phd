@@ -20,6 +20,17 @@ const TABLES = [
   "ApplicationStageEvent",
   "Document",
   "Supervisor",
+  "Lab",
+  "ResearchArea",
+  "Publication",
+  "ProgramSupervisor",
+  "SupervisorResearchArea",
+  "LabResearchArea",
+  "ProgramResearchArea",
+  "ResearchIdea",
+  "OutreachAttempt",
+  "Community",
+  "Tip",
   "PrepModule",
   "StudySession",
   "MockTest",
@@ -42,6 +53,8 @@ const ENUMS = [
   "ApplicationStage",
   "DocumentStatus",
   "OutreachStatus",
+  "AcceptingStudents",
+  "TipCategory",
   "PrepType",
   "ResearchJobStatus",
   "IngestEntity",
@@ -129,6 +142,28 @@ describe("database schema", () => {
     )) {
       expect(row.is_nullable).toBe("YES");
     }
+  });
+
+  it("includes new ingestible research entities", async () => {
+    const rows = await prisma.$queryRaw<Array<{ enumlabel: string }>>`
+      SELECT e.enumlabel
+      FROM pg_enum e
+      JOIN pg_type t ON e.enumtypid = t.oid
+      WHERE t.typname = 'IngestEntity'
+    `;
+    const labels = rows.map((row) => row.enumlabel);
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "SUPERVISOR",
+        "LAB",
+        "PUBLICATION",
+        "RESEARCH_AREA",
+        "RESEARCH_IDEA",
+        "OUTREACH_ATTEMPT",
+        "COMMUNITY",
+        "TIP",
+      ]),
+    );
   });
 
   it("can query empty research tables", async () => {

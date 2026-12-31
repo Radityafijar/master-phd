@@ -1,0 +1,101 @@
+name: "📦 Epic"
+description: "Parent issue grouping related features/stories"
+title: "[Epic]: "
+labels: ["epic"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Epic Template
+        Use this for epics that group multiple related stories.
+        See `docs/agents/skills/prd-to-issues/templates/epic-template.md` for details.
+
+  - type: input
+    id: prd-section
+    attributes:
+      label: "PRD Section"
+      description: "Main PRD section this epic covers"
+      placeholder: "4.X Section Name"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mvp-phase
+    attributes:
+      label: "MVP Phase"
+      options:
+        - MVP 1
+        - MVP 2
+        - MVP 3
+        - MVP 4
+        - Post-MVP
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: "Epic Summary"
+      description: "One paragraph describing the epic's overall goal and value"
+    validations:
+      required: true
+
+  - type: textarea
+    id: related-requirements
+    attributes:
+      label: "Related PRD Requirements"
+      description: "List all requirement IDs covered by this epic"
+      placeholder: |
+        | Requirement ID | Description | Priority |
+        |----------------|-------------|----------|
+        | FR-001 | Description | P1 |
+        | FR-002 | Description | P2 |
+    validations:
+      required: true
+
+  - type: textarea
+    id: included-stories
+    attributes:
+      label: "Included Stories"
+      description: "List child stories/issues (create as separate issues)"
+      placeholder: |
+        ### Must Have (P1)
+        - [ ] #xxx — Story title
+        - [ ] #xxx — Story title
+
+        ### Should Have (P2)
+        - [ ] #xxx — Story title
+
+        ### Nice to Have (P3)
+        - [ ] #xxx — Story title
+    validations:
+      required: true
+
+  - type: textarea
+    id: definition-of-done
+    attributes:
+      label: "Epic Definition of Done"
+      description: "Criteria for considering this epic complete"
+      placeholder: |
+        - [ ] All P1 stories merged and deployed
+        - [ ] All P2 stories merged (or explicitly deferred)
+        - [ ] Integration tests pass
+        - [ ] Documentation updated
+    validations:
+      required: true
+
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: "Explicit Non-Goals"
+      description: "What this epic does NOT include"
+    validations:
+      required: true
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: "Open Questions"
+      description: "Questions affecting multiple stories"
+    validations:
+      required: false

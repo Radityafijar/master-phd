@@ -1,0 +1,29 @@
+---
+description: "Skill for converting PRD requirements into implementation-ready GitHub issues with traceable acceptance criteria"
+alwaysApply: false
+---
+
+# PRD to Issues Skill
+
+When creating GitHub issues from the PRD, read and follow the full skill documentation:
+
+**Main Skill**: `@docs/agents/skills/prd-to-issues/SKILL.md`
+
+## Quick Reference
+
+### Pre-Flight Checklist
+Before creating any issue:
+1. Read `docs/prd/prd.md` (relevant section)
+2. Read `docs/tech-spec.md` (relevant section)
+3. Read `prisma/schema.prisma`
+4. Identify the PRD requirement ID (FR-xxx, NFR-xxx)
+
+### Anti-Hallucination Rules
+- Reference ONLY entities that exist in PRD/schema/tech-spec
+- Mark unknowns as `[OPEN QUESTION]` — do NOT invent values
+- Verify model/field names against schema before using
+
+### Templates
+- Issue: `@docs/agents/skills/prd-to-issues/templates/issue-template.md`
+- Epic: `@docs/agents/skills/prd-to-issues/templates/epic-template.md`
+- AC Checklist: `@docs/agents/skills/prd-to-issues/templates/ac-checklist.md`

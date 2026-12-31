@@ -35,6 +35,8 @@ Default local accounts after seed (from `.env.example`):
 - Owner: `owner@example.com` / `change-me` (or the values you set)
 - Viewer: `viewer@example.com` / `change-me`
 
+`OWNER_INITIAL_PASSWORD` and `VIEWER_INITIAL_PASSWORD` are used only when that user is first created. Later `prisma db seed` runs update name/role if needed and never overwrite an existing password. Change a password from Pengaturan after the first login.
+
 Useful commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`.
 
 Production on a VPS: set `.env`, run `npx prisma migrate deploy && npx prisma db seed && npm run build && npm start`, then proxy nginx to the Node process. Worker signing is documented in `docs/worker-guide.md`.

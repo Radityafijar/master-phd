@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { requireOwner } from "@/lib/rbac";
+import { requireUser } from "@/lib/rbac";
 
 const schema = z.object({ name: z.string().min(1) });
 
 export async function PATCH(request: Request) {
-  const user = requireOwner(await getCurrentUser());
+  const user = requireUser(await getCurrentUser());
   if (user instanceof Response) return user;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

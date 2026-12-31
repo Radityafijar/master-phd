@@ -115,6 +115,24 @@ describe("seed data", () => {
       where: { externalKey: "PRG-KAUST-MS-CS" },
     });
     expect(kaust?.familySupport).toContain("[SAMPLE]");
+
+    const owner = await prisma.user.findUniqueOrThrow({
+      where: { email: process.env.OWNER_EMAIL ?? "owner@example.com" },
+    });
+    const preservedHash = owner.passwordHash;
+    await prisma.user.update({
+      where: { id: owner.id },
+      data: { passwordHash: `${preservedHash}-changed` },
+    });
+    execSync("npx prisma db seed", { stdio: "pipe", env: process.env });
+    const afterReseed = await prisma.user.findUniqueOrThrow({
+      where: { id: owner.id },
+    });
+    expect(afterReseed.passwordHash).toBe(`${preservedHash}-changed`);
+    await prisma.user.update({
+      where: { id: owner.id },
+      data: { passwordHash: preservedHash },
+    });
   });
 });
 

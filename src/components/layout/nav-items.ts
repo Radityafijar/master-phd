@@ -55,13 +55,12 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/goals", label: "Goals & Milestone", icon: Target },
       { href: "/tasks", label: "Daftar Tugas", icon: Kanban },
-      { href: "/tasks/board", label: "Kanban Tugas", icon: Kanban, ownerOnly: true },
+      { href: "/tasks/board", label: "Kanban Tugas", icon: Kanban },
       { href: "/tasks/timeline", label: "Timeline / Gantt", icon: GanttChartSquare },
       {
         href: "/applications",
         label: "Pipeline Aplikasi",
         icon: ClipboardCheck,
-        ownerOnly: true,
       },
       { href: "/documents", label: "Dokumen", icon: FileText, ownerOnly: true },
       { href: "/prep", label: "Persiapan Belajar", icon: BookOpen, ownerOnly: true },

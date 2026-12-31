@@ -6,7 +6,7 @@ import { writeAuditLog } from "@/lib/audit";
 import { APPLICATION_STAGES, stageChangeError } from "@/lib/application-stages";
 import { prisma } from "@/lib/db";
 import { getApplicationById } from "@/lib/queries/later";
-import { requireOwner } from "@/lib/rbac";
+import { requireOwner, requireUser } from "@/lib/rbac";
 
 const patchSchema = z.object({
   intake: z.string().optional().nullable(),
@@ -21,14 +21,17 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const user = requireOwner(await getCurrentUser());
+  const user = requireUser(await getCurrentUser());
   if (user instanceof Response) return user;
   const { id } = await context.params;
   const application = await getApplicationById(id);
   if (!application) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  return NextResponse.json({ application });
+  return NextResponse.json({
+    application:
+      user.role === "OWNER" ? application : { ...application, documents: [] },
+  });
 }
 
 export async function PATCH(

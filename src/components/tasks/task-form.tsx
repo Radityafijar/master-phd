@@ -19,11 +19,19 @@ export type TaskFormOptions = {
   deadlines: Array<{ id: string; title: string }>;
 };
 
-export function TaskForm({ options }: { options: TaskFormOptions }) {
+export function TaskForm({
+  options,
+  defaultStatus = "TODO",
+  onSuccess,
+}: {
+  options: TaskFormOptions;
+  defaultStatus?: TaskStatus;
+  onSuccess?: () => void;
+}) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [status, setStatus] = useState<TaskStatus>("TODO");
+  const [status, setStatus] = useState<TaskStatus>(defaultStatus);
   const [priority, setPriority] = useState<Priority>("P2");
   const [dueDate, setDueDate] = useState("");
   const [milestoneId, setMilestoneId] = useState("");
@@ -57,7 +65,7 @@ export function TaskForm({ options }: { options: TaskFormOptions }) {
     }
     setTitle("");
     setDescription("");
-    setStatus("TODO");
+    setStatus(defaultStatus);
     setPriority("P2");
     setDueDate("");
     setMilestoneId("");
@@ -65,6 +73,7 @@ export function TaskForm({ options }: { options: TaskFormOptions }) {
     setPrepModuleId("");
     setDeadlineId("");
     router.refresh();
+    onSuccess?.();
   }
 
   return (
@@ -91,6 +100,7 @@ export function TaskForm({ options }: { options: TaskFormOptions }) {
         <label className="block text-sm">
           Status
           <select
+            aria-label="Status tugas"
             className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
             value={status}
             onChange={(event) => setStatus(event.target.value as TaskStatus)}

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/db";
-import { requireOwner } from "@/lib/rbac";
+import { requireOwner, requireUser } from "@/lib/rbac";
 import { listApplications } from "@/lib/queries/later";
 
 const createSchema = z.object({
@@ -15,12 +15,14 @@ const createSchema = z.object({
 });
 
 export async function GET() {
-  const user = requireOwner(await getCurrentUser());
+  const user = requireUser(await getCurrentUser());
   if (user instanceof Response) return user;
   const applications = await listApplications();
+  const canSeeDocuments = user.role === "OWNER";
   return NextResponse.json({
     applications: applications.map((item) => ({
       ...item,
+      documents: canSeeDocuments ? item.documents : [],
       programId: item.programId,
       programName: item.program.name,
     })),

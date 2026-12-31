@@ -89,7 +89,7 @@ export default async function DashboardPage() {
         <KpiCard
           label="Progres Dokumen"
           value={`${data.documents.percent}%`}
-          hint={`${data.documents.ready}/${data.documents.total} siap/verif`}
+          hint={data.documents.label}
           percent={data.documents.percent}
           barClass="bg-emerald-600"
         />

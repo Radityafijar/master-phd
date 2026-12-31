@@ -74,6 +74,13 @@ export async function POST(request: Request) {
       applicationId: parsed.data.applicationId || null,
       prepModuleId: parsed.data.prepModuleId || null,
       deadlineId: parsed.data.deadlineId || null,
+      position:
+        ((
+          await prisma.task.aggregate({
+            where: { status: parsed.data.status ?? "TODO" },
+            _max: { position: true },
+          })
+        )._max.position ?? -1) + 1,
     },
     include: taskInclude,
   });

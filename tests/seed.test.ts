@@ -98,5 +98,23 @@ describe("seed data", () => {
     });
     expect(sampleTip?.title).toContain("[SAMPLE]");
     expect(sampleTip?.community?.name).toContain("KAUSTINA");
+
+    const sampleTask = await prisma.task.findFirst({
+      where: { title: { contains: "[SAMPLE]" } },
+    });
+    expect(sampleTask).toBeTruthy();
+    const samplePrep = await prisma.prepModule.findFirst({
+      where: { title: { contains: "[SAMPLE]" } },
+    });
+    expect(samplePrep).toBeTruthy();
+    const sampleBudget = await prisma.budgetItem.findUnique({
+      where: { externalKey: "BUD-SAMPLE-IELTS" },
+    });
+    expect(sampleBudget?.name).toContain("[SAMPLE]");
+    const kaust = await prisma.program.findUnique({
+      where: { externalKey: "PRG-KAUST-MS-CS" },
+    });
+    expect(kaust?.familySupport).toContain("[SAMPLE]");
   });
 });
+

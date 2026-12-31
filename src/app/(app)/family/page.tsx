@@ -1,21 +1,42 @@
 import { listFamilySupportPrograms } from "@/lib/queries/later";
+import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 
 export default async function FamilyPage() {
-  const programs = await listFamilySupportPrograms();
+  const [programs, budgetItems] = await Promise.all([
+    listFamilySupportPrograms(),
+    prisma.budgetItem.findMany({ orderBy: { targetDate: "asc" } }),
+  ]);
+  const estimated = budgetItems.reduce((sum, item) => sum + item.estimatedIdr, 0);
+  const actual = budgetItems.reduce((sum, item) => sum + item.actualIdr, 0);
 
   return (
     <section className="space-y-6">
       <PageHeader
         title="Budget & Keluarga"
-        description="Matriks dukungan keluarga memakai field Program.familySupport. Pelacakan budget penuh menyusul pada issue #34–#35 karena belum ada model Budget."
+        description="Biaya pra-keberangkatan dan matriks dukungan keluarga per program."
       />
-      <EmptyState
-        title="Pelacakan budget belum tersedia"
-        description="Schema saat ini belum memiliki model Budget. Halaman ini menampilkan dukungan keluarga per program yang sudah tercatat."
-      />
+      {budgetItems.length === 0 ? (
+        <EmptyState
+          title="Belum ada item budget"
+          description="Seed [SAMPLE] akan mengisi contoh biaya tes dan dokumen."
+        />
+      ) : (
+        <Card>
+          <h2 className="font-semibold">Ringkasan budget</h2>
+          <p className="mt-2 text-sm">Estimasi: Rp{estimated.toLocaleString("id-ID")}</p>
+          <p className="text-sm">Aktual: Rp{actual.toLocaleString("id-ID")}</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {budgetItems.map((item) => (
+              <li key={item.id}>
+                {item.name} · {item.category} · Rp{item.estimatedIdr.toLocaleString("id-ID")}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {programs.length === 0 ? (
         <EmptyState
           title="Belum ada data dukungan keluarga"

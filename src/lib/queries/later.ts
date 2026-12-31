@@ -81,7 +81,7 @@ export async function listFamilySupportPrograms() {
 export async function listResearchJobs() {
   return prisma.researchJob.findMany({
     include: { worker: true },
-    orderBy: { dueAt: "asc" },
+    orderBy: { createdAt: "desc" },
   });
 }
 

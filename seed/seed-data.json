@@ -17,13 +17,13 @@
     { "externalKey": "UNI-EMAI", "name": "EMAI", "country": "[OPEN QUESTION]", "region": "Europe", "city": null, "officialUrl": null, "confidence": "UNVERIFIED" }
   ],
   "programs": [
-    { "externalKey": "PRG-KAUST-MS-CS", "universityKey": "UNI-KAUST", "name": "KAUST MS CS", "level": "MS", "field": "Computer Science", "targetIntake": "Fall 2027", "windowTag": "LATE_FALL_2027", "deadline": "2027-03-21", "deadlineBasis": "KAUST Fall 2027 Round 3", "priority": "P1", "shortlistTier": "Reach", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "KAUST Fellowship", "fundingScoreAdjustment": 2, "englishReq": "IELTS 7.0 overall, min 6.5/band", "sourceUrl": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines", "verifiedAt": "2026-12-31", "confidence": "HIGH_OFFICIAL" },
+    { "externalKey": "PRG-KAUST-MS-CS", "universityKey": "UNI-KAUST", "name": "KAUST MS CS", "level": "MS", "field": "Computer Science", "targetIntake": "Fall 2027", "windowTag": "LATE_FALL_2027", "deadline": "2027-03-21", "deadlineBasis": "KAUST Fall 2027 Round 3", "priority": "P1", "shortlistTier": "Reach", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "KAUST Fellowship", "fundingScoreAdjustment": 2, "englishReq": "IELTS 7.0 overall, min 6.5/band", "familySupport": "[SAMPLE] Tunjangan keluarga dan perumahan kampus perlu dicek ulang di halaman resmi.", "sourceUrl": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines", "verifiedAt": "2026-12-31", "confidence": "HIGH_OFFICIAL" },
     { "externalKey": "PRG-KAUST-MS-CS-F28", "universityKey": "UNI-KAUST", "name": "KAUST MS CS Fall 2028", "level": "MS", "field": "Computer Science", "targetIntake": "Fall 2028", "windowTag": "FALL_2028", "deadline": "2028-01-03", "deadlineBasis": "Estimasi berdasarkan siklus sebelumnya: Fall 2028 Round 2", "priority": "P1", "shortlistTier": "Reach", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "KAUST Fellowship", "fundingScoreAdjustment": 2, "englishReq": "IELTS 7.0 overall, min 6.5/band", "sourceUrl": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines", "verifiedAt": "2026-12-31", "confidence": "ESTIMATED_PREVIOUS_CYCLE" },
     { "externalKey": "PRG-KAUST-PHD-S28", "universityKey": "UNI-KAUST", "name": "KAUST PhD Spring 2028", "level": "PhD", "field": "Computer Science", "targetIntake": "Spring 2028", "windowTag": "SPRING_2028", "deadline": "2027-09-27", "deadlineBasis": "Estimasi KAUST Spring 2028 (hanya PhD)", "priority": "P2", "shortlistTier": "Reach", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "KAUST Fellowship", "fundingScoreAdjustment": 2, "sourceUrl": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines", "verifiedAt": "2026-12-31", "confidence": "ESTIMATED_PREVIOUS_CYCLE" },
     { "externalKey": "PRG-MBZUAI-MSC-ML", "universityKey": "UNI-MBZUAI", "name": "MBZUAI MSc ML Fall 2028", "level": "MS", "field": "Machine Learning", "targetIntake": "Fall 2028", "windowTag": "FALL_2028", "deadline": "2027-12-15", "deadlineBasis": "Estimasi MBZUAI Fall 2028", "priority": "P1", "shortlistTier": "Reach", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "MBZUAI Fellowship", "fundingScoreAdjustment": 2, "confidence": "ESTIMATED_PREVIOUS_CYCLE" },
     { "externalKey": "PRG-QU-GRAD", "universityKey": "UNI-QU", "name": "Qatar University Graduate Program", "level": "MS", "field": "Computer Science", "targetIntake": "Fall 2028", "windowTag": "FALL_2028", "deadline": "2028-02-28", "deadlineBasis": "Estimasi Qatar University", "priority": "P2", "shortlistTier": "Target", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "QU Graduate Assistantship", "fundingScoreAdjustment": 2, "confidence": "ESTIMATED_PREVIOUS_CYCLE" },
     { "externalKey": "PRG-KU-PHD", "universityKey": "UNI-KU", "name": "Khalifa University PhD", "level": "PhD", "field": "Computer Science", "targetIntake": "Fall 2028", "windowTag": "FALL_2028", "deadline": "2028-02-01", "deadlineBasis": "Estimasi Khalifa PhD", "priority": "P2", "shortlistTier": "Target", "fundingPriority": 1, "fundingCategory": "Fellowship institusi penuh", "primaryNonLpdpFunding": "Khalifa University Scholarship", "fundingScoreAdjustment": 2, "englishReq": "TOEFL iBT 91, tidak menerima Home Edition", "confidence": "ESTIMATED_PREVIOUS_CYCLE" },
-    { "externalKey": "PRG-UNSW-MIT", "universityKey": "UNI-UNSW", "name": "UNSW Master of IT 2028", "level": "MS", "field": "Information Technology", "targetIntake": "2028", "windowTag": "IN_WINDOW", "deadline": "2027-04-28", "deadlineBasis": "Australia Awards intake 2028 tutup 28 Apr 2027, 11.00 WIB", "priority": "P1", "shortlistTier": "Target", "fundingPriority": 2, "fundingCategory": "Beasiswa pemerintah negara tujuan/konsorsium", "primaryNonLpdpFunding": "Australia Awards", "fundingScoreAdjustment": 0, "confidence": "HIGH_OFFICIAL" },
+    { "externalKey": "PRG-UNSW-MIT", "universityKey": "UNI-UNSW", "name": "UNSW Master of IT 2028", "level": "MS", "field": "Information Technology", "targetIntake": "2028", "windowTag": "IN_WINDOW", "deadline": "2027-04-28", "deadlineBasis": "Australia Awards intake 2028 tutup 28 Apr 2027, 11.00 WIB", "priority": "P1", "shortlistTier": "Target", "fundingPriority": 2, "fundingCategory": "Beasiswa pemerintah negara tujuan/konsorsium", "primaryNonLpdpFunding": "Australia Awards", "fundingScoreAdjustment": 0, "familySupport": "[SAMPLE] Visa dependen Australia Awards biasanya tersedia; verifikasi syarat terbaru.", "confidence": "HIGH_OFFICIAL" },
     { "externalKey": "PRG-MONASH-2028", "universityKey": "UNI-MONASH", "name": "Monash intake 2028", "level": "MS", "field": "Computer Science", "targetIntake": "2028", "windowTag": "IN_WINDOW", "deadline": "2027-04-28", "deadlineBasis": "Australia Awards intake 2028 tutup 28 Apr 2027", "priority": "P1", "shortlistTier": "Target", "fundingPriority": 2, "fundingCategory": "Beasiswa pemerintah negara tujuan/konsorsium", "primaryNonLpdpFunding": "Australia Awards", "fundingScoreAdjustment": 0, "confidence": "HIGH_OFFICIAL" },
     { "externalKey": "PRG-ANU-COMP", "universityKey": "UNI-ANU", "name": "ANU Master of Computing 2028", "level": "MS", "field": "Computing", "targetIntake": "Semester 1 2028", "windowTag": "FALL_2028", "deadline": "2027-12-15", "deadlineBasis": "ANU Semester 1 2028 deadline admisi resmi 15 Des 2027", "priority": "P1", "shortlistTier": "Target", "fundingPriority": 2, "fundingCategory": "Beasiswa pemerintah negara tujuan/konsorsium", "primaryNonLpdpFunding": "Australia Awards", "fundingScoreAdjustment": 0, "confidence": "HIGH_OFFICIAL" },
     { "externalKey": "PRG-KTH-F28", "universityKey": "UNI-KTH", "name": "KTH Fall 2028", "level": "MS", "field": "Computer Science", "targetIntake": "Fall 2028", "windowTag": "FALL_2028", "deadline": "2028-01-15", "deadlineBasis": "Estimasi KTH / kampus Swedia", "priority": "P2", "shortlistTier": "Target", "fundingPriority": 2, "fundingCategory": "Beasiswa pemerintah negara tujuan/konsorsium", "primaryNonLpdpFunding": "Swedish Institute", "fundingScoreAdjustment": 0, "confidence": "ESTIMATED_PREVIOUS_CYCLE" },
@@ -163,5 +163,37 @@
   "tips": [
     { "externalKey": "TIP-SAMPLE-SOP", "title": "[SAMPLE] SOP tip from alumni community", "summary": "Sample SOP tip for schema testing.", "category": "SOP", "author": "KAUSTINA", "language": "id", "universityKey": "UNI-KAUST", "programKey": "PRG-KAUST-MS-CS", "communityKey": "COM-SAMPLE-KAUSTINA", "confidence": "UNVERIFIED" },
     { "externalKey": "TIP-SAMPLE-FAMILY", "title": "[SAMPLE] Family-life tip", "summary": "Sample family-life tip for schema testing.", "category": "FAMILY_LIFE", "author": "PPI Qatar", "language": "id", "universityKey": "UNI-QU", "communityKey": "COM-SAMPLE-PPI-QATAR", "confidence": "UNVERIFIED" }
+  ],
+  "tasks": [
+    { "title": "[SAMPLE] Siapkan transkrip bahasa Inggris", "description": "Sample task for kanban and timeline.", "status": "TODO", "priority": "P1", "dueDate": "2027-02-01" },
+    { "title": "[SAMPLE] Jadwalkan tes IELTS resmi", "description": "Sample in-progress prep task.", "status": "IN_PROGRESS", "priority": "P1", "dueDate": "2027-02-20" },
+    { "title": "[SAMPLE] Draft SOP KAUST", "description": "Sample blocked writing task.", "status": "BLOCKED", "priority": "P2", "dueDate": "2027-03-01" }
+  ],
+  "prepModules": [
+    {
+      "title": "[SAMPLE] IELTS Academic",
+      "type": "IELTS",
+      "description": "Sample IELTS module for dashboard and prep pages.",
+      "targetScore": "7.0",
+      "status": "in_progress",
+      "checklist": [
+        { "title": "[SAMPLE] Listening drill", "done": true },
+        { "title": "[SAMPLE] Writing task 2", "done": false }
+      ],
+      "mockTests": [{ "takenAt": "2026-12-15T00:00:00.000Z", "overall": 6.5 }]
+    },
+    {
+      "title": "[SAMPLE] GRE General",
+      "type": "GRE",
+      "description": "Sample GRE module.",
+      "targetScore": "320",
+      "status": "not_started",
+      "checklist": [{ "title": "[SAMPLE] Diagnostic test", "done": false }],
+      "mockTests": []
+    }
+  ],
+  "budgetItems": [
+    { "externalKey": "BUD-SAMPLE-IELTS", "name": "[SAMPLE] Biaya tes IELTS", "category": "Tes & Sertifikasi", "estimatedIdr": 3500000, "actualIdr": 0, "status": "planned", "targetDate": "2027-02-01", "notes": "Sample budget row; not a real invoice." },
+    { "externalKey": "BUD-SAMPLE-TRANSLATION", "name": "[SAMPLE] Penerjemahan dokumen", "category": "Dokumen", "estimatedIdr": 1500000, "actualIdr": 500000, "status": "in_progress", "targetDate": "2027-01-20", "notes": "Sample budget row; not a real invoice." }
   ]
 }

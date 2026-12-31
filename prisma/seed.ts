@@ -40,6 +40,7 @@ type SeedProgram = {
   fundingScoreAdjustment?: number | null;
   englishReq?: string | null;
   tuitionNote?: string | null;
+  familySupport?: string | null;
   sourceUrl?: string | null;
   verifiedAt?: string | null;
   confidence: Confidence;
@@ -180,6 +181,33 @@ type SeedFile = {
     communityKey?: string | null;
     confidence: Confidence;
   }>;
+  tasks?: Array<{
+    externalKey?: string;
+    title: string;
+    description?: string | null;
+    status: "BACKLOG" | "TODO" | "IN_PROGRESS" | "BLOCKED" | "REVIEW" | "DONE";
+    priority: "P1" | "P2" | "P3" | "P4";
+    dueDate?: string | null;
+  }>;
+  prepModules?: Array<{
+    title: string;
+    type: "IELTS" | "TOEFL" | "GRE" | "SOP" | "RESEARCH_PROPOSAL" | "LOR" | "SUPERVISOR_OUTREACH" | "LPDP" | "OTHER";
+    description?: string | null;
+    targetScore?: string | null;
+    status?: string;
+    checklist?: Array<{ title: string; done?: boolean }>;
+    mockTests?: Array<{ takenAt: string; overall?: number | null }>;
+  }>;
+  budgetItems?: Array<{
+    externalKey: string;
+    name: string;
+    category: string;
+    estimatedIdr: number;
+    actualIdr?: number;
+    status?: string;
+    targetDate?: string | null;
+    notes?: string | null;
+  }>;
 };
 
 function parseDate(value?: string | null): Date | null {
@@ -279,6 +307,7 @@ async function main() {
       fundingScoreAdjustment: program.fundingScoreAdjustment ?? null,
       englishReq: program.englishReq ?? null,
       tuitionNote: program.tuitionNote ?? null,
+      familySupport: program.familySupport ?? null,
       sourceUrl: program.sourceUrl ?? null,
       verifiedAt: parseDate(program.verifiedAt),
       confidence: program.confidence,
@@ -621,6 +650,85 @@ async function main() {
       where: { externalKey: tip.externalKey },
       update: payload,
       create: { externalKey: tip.externalKey, ...payload },
+    });
+  }
+
+  for (const task of data.tasks ?? []) {
+    const existing = await prisma.task.findFirst({ where: { title: task.title } });
+    const payload = {
+      title: task.title,
+      description: task.description ?? null,
+      status: task.status,
+      priority: task.priority,
+      dueDate: parseDate(task.dueDate),
+    };
+    if (existing) {
+      await prisma.task.update({ where: { id: existing.id }, data: payload });
+    } else {
+      await prisma.task.create({ data: payload });
+    }
+  }
+
+  for (const prep of data.prepModules ?? []) {
+    const existing = await prisma.prepModule.findFirst({ where: { title: prep.title } });
+    const moduleRow = existing
+      ? await prisma.prepModule.update({
+          where: { id: existing.id },
+          data: {
+            type: prep.type,
+            description: prep.description ?? null,
+            targetScore: prep.targetScore ?? null,
+            status: prep.status ?? "not_started",
+          },
+        })
+      : await prisma.prepModule.create({
+          data: {
+            type: prep.type,
+            title: prep.title,
+            description: prep.description ?? null,
+            targetScore: prep.targetScore ?? null,
+            status: prep.status ?? "not_started",
+          },
+        });
+    await prisma.checklistItem.deleteMany({ where: { prepModuleId: moduleRow.id } });
+    for (const [index, item] of (prep.checklist ?? []).entries()) {
+      await prisma.checklistItem.create({
+        data: {
+          prepModuleId: moduleRow.id,
+          title: item.title,
+          done: item.done ?? false,
+          position: index,
+        },
+      });
+    }
+    await prisma.mockTest.deleteMany({ where: { prepModuleId: moduleRow.id } });
+    for (const test of prep.mockTests ?? []) {
+      await prisma.mockTest.create({
+        data: {
+          prepModuleId: moduleRow.id,
+          testType: prep.type,
+          takenAt: new Date(test.takenAt),
+          overall: test.overall ?? null,
+          source: "[SAMPLE]",
+        },
+      });
+    }
+  }
+
+  for (const item of data.budgetItems ?? []) {
+    const payload = {
+      name: item.name,
+      category: item.category,
+      estimatedIdr: item.estimatedIdr,
+      actualIdr: item.actualIdr ?? 0,
+      status: item.status ?? "planned",
+      targetDate: parseDate(item.targetDate),
+      notes: item.notes ?? null,
+    };
+    await prisma.budgetItem.upsert({
+      where: { externalKey: item.externalKey },
+      update: payload,
+      create: { externalKey: item.externalKey, ...payload },
     });
   }
 }

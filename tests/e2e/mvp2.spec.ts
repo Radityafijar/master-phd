@@ -40,7 +40,7 @@ test("owner can create a goal, complete a milestone, and track an application", 
   await expect(page.getByText("Riset", { exact: true })).toBeVisible();
   await page.getByLabel("Tahap berikutnya").selectOption("SHORTLISTED");
   await page.getByLabel("Catatan tahap").fill("Masuk shortlist");
-  await page.getByRole("button", { name: "Ubah tahap" }).click();
+  await page.getByRole("button", { name: "Advance Stage" }).click();
   await expect(page.getByText("Shortlist", { exact: true })).toBeVisible();
   await expect(page.getByText("Masuk shortlist")).toBeVisible();
 });

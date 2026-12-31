@@ -41,7 +41,7 @@ export default async function TasksPage({
       ) : (
         <div className="space-y-3">
           {visible.map((task) => (
-            <TaskCard key={task.id} task={task} canMutate={canMutate} />
+            <TaskCard key={task.id} task={task} canMutate={canMutate} options={options} />
           ))}
         </div>
       )}

@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Priority, TaskStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { dayBefore } from "@/lib/deadline-link";
 import {
   TASK_PRIORITIES,
   TASK_PRIORITY_LABELS,
@@ -16,7 +17,15 @@ export type TaskFormOptions = {
   milestones: Array<{ id: string; title: string; goalTitle: string }>;
   applications: Array<{ id: string; label: string }>;
   prepModules: Array<{ id: string; title: string }>;
-  deadlines: Array<{ id: string; title: string }>;
+  deadlines: Array<{
+    id: string;
+    title: string;
+    date: string;
+    past: boolean;
+    programName: string | null;
+  }>;
+  goals?: Array<{ id: string; title: string }>;
+  tasks?: Array<{ id: string; title: string }>;
 };
 
 export function TaskForm({
@@ -33,12 +42,18 @@ export function TaskForm({
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<TaskStatus>(defaultStatus);
   const [priority, setPriority] = useState<Priority>("P2");
+  const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [milestoneId, setMilestoneId] = useState("");
   const [applicationId, setApplicationId] = useState("");
   const [prepModuleId, setPrepModuleId] = useState("");
   const [deadlineId, setDeadlineId] = useState("");
+  const [dependsOnId, setDependsOnId] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const selectedDeadline = options.deadlines.find((item) => item.id === deadlineId);
+  const suggestedDue = selectedDeadline && !dueDate ? dayBefore(selectedDeadline.date) : null;
+  const taskChoices = useMemo(() => options.tasks ?? [], [options.tasks]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -51,11 +66,13 @@ export function TaskForm({
         description: description || null,
         status,
         priority,
+        startDate: startDate || null,
         dueDate: dueDate || null,
         milestoneId: milestoneId || null,
         applicationId: applicationId || null,
         prepModuleId: prepModuleId || null,
         deadlineId: deadlineId || null,
+        dependsOnIds: dependsOnId ? [dependsOnId] : [],
       }),
     });
     if (!response.ok) {
@@ -67,11 +84,13 @@ export function TaskForm({
     setDescription("");
     setStatus(defaultStatus);
     setPriority("P2");
+    setStartDate("");
     setDueDate("");
     setMilestoneId("");
     setApplicationId("");
     setPrepModuleId("");
     setDeadlineId("");
+    setDependsOnId("");
     router.refresh();
     onSuccess?.();
   }
@@ -96,7 +115,7 @@ export function TaskForm({
           onChange={(event) => setDescription(event.target.value)}
         />
       </label>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-4">
         <label className="block text-sm">
           Status
           <select
@@ -125,6 +144,15 @@ export function TaskForm({
               </option>
             ))}
           </select>
+        </label>
+        <label className="block text-sm">
+          Tanggal mulai
+          <Input
+            className="mt-1"
+            type="date"
+            value={startDate}
+            onChange={(event) => setStartDate(event.target.value)}
+          />
         </label>
         <label className="block text-sm">
           Jatuh tempo
@@ -191,6 +219,27 @@ export function TaskForm({
           >
             <option value="">Tidak ditautkan</option>
             {options.deadlines.map((item) => (
+              <option
+                key={item.id}
+                value={item.id}
+                className={item.past ? "text-slate-400" : undefined}
+                style={item.past ? { color: "#94a3b8" } : undefined}
+              >
+                {item.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm md:col-span-2">
+          Bergantung pada
+          <select
+            aria-label="Bergantung pada"
+            className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+            value={dependsOnId}
+            onChange={(event) => setDependsOnId(event.target.value)}
+          >
+            <option value="">Tidak ada</option>
+            {taskChoices.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.title}
               </option>
@@ -198,6 +247,15 @@ export function TaskForm({
           </select>
         </label>
       </div>
+      {suggestedDue ? (
+        <button
+          type="button"
+          className="text-sm font-medium text-indigo-700 hover:underline"
+          onClick={() => setDueDate(suggestedDue)}
+        >
+          Set due date to {suggestedDue} (day before deadline)?
+        </button>
+      ) : null}
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
       <Button type="submit">Simpan tugas</Button>
     </form>

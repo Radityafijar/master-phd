@@ -31,7 +31,7 @@ test("owner can create a task and see priority badges", async ({ page }) => {
   const deadlineTitle = await page.getByLabel("Deadline").locator("option").nth(1).textContent();
   await page.goto("/deadlines");
   await page.getByRole("link", { name: deadlineTitle ?? "", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "Tugas tertaut" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Related Tasks" })).toBeVisible();
   await expect(page.getByText(title)).toBeVisible();
 
   await page.goto("/tasks/board");

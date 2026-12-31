@@ -7,6 +7,7 @@ import { parseDateOnly } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { requireOwner, requireUser } from "@/lib/rbac";
 import { missingTaskLinkMessage } from "@/lib/task-links";
+import { addTaskDependency } from "@/lib/task-dependencies";
 import {
   TASK_PRIORITIES,
   TASK_STATUSES,
@@ -24,6 +25,7 @@ const createSchema = z.object({
   applicationId: z.string().optional().nullable(),
   prepModuleId: z.string().optional().nullable(),
   deadlineId: z.string().optional().nullable(),
+  dependsOnIds: z.array(z.string().min(1)).optional(),
 });
 
 const taskInclude = {
@@ -84,6 +86,14 @@ export async function POST(request: Request) {
     },
     include: taskInclude,
   });
+
+  for (const dependsOnId of parsed.data.dependsOnIds ?? []) {
+    const result = await addTaskDependency(task.id, dependsOnId);
+    if ("error" in result) {
+      await prisma.task.delete({ where: { id: task.id } });
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+  }
 
   await writeAuditLog({
     actorType: "user",

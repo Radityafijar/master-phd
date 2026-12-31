@@ -86,7 +86,7 @@ export function StageForm({
       </label>
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit">Ubah tahap</Button>
+        <Button type="submit">Advance Stage</Button>
         <Button variant="danger" onClick={remove}>
           Hapus aplikasi
         </Button>

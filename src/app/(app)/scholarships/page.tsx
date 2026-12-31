@@ -5,6 +5,8 @@ import {
 } from "@/lib/queries/scholarships";
 import { ScholarshipCard } from "@/components/scholarships/scholarship-card";
 import { ScholarshipFilters } from "@/components/scholarships/scholarship-filters";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default async function ScholarshipsPage({
   searchParams,
@@ -16,16 +18,26 @@ export default async function ScholarshipsPage({
   );
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold text-slate-900">Beasiswa</h1>
+    <section className="space-y-6">
+      <PageHeader
+        title="Pelacak Beasiswa Penuh"
+        description="Skema pendanaan diurutkan menurut prioritas. Fellowship kampus tampil lebih dulu; LPDP adalah fallback terakhir."
+      />
       <Suspense>
         <ScholarshipFilters />
       </Suspense>
-      <div className="grid gap-3 md:grid-cols-2">
-        {scholarships.map((scholarship) => (
-          <ScholarshipCard key={scholarship.id} scholarship={scholarship} />
-        ))}
-      </div>
+      {scholarships.length === 0 ? (
+        <EmptyState
+          title="Tidak ada beasiswa yang cocok"
+          description="Ubah filter prioritas pendanaan untuk melihat skema lain."
+        />
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {scholarships.map((scholarship) => (
+            <ScholarshipCard key={scholarship.id} scholarship={scholarship} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

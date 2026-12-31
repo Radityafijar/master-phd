@@ -36,10 +36,10 @@ test("scholarships are sorted and filterable", async ({ page }) => {
   await page.goto("/scholarships");
   const cards = page.getByTestId("scholarship-card");
   await expect(cards.first()).toBeVisible();
-  await expect(page.getByText("KAUST Fellowship")).toBeVisible();
-  await expect(page.getByText("LPDP")).toBeVisible();
+  await expect(page.getByRole("link", { name: "KAUST Fellowship" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "LPDP" })).toBeVisible();
   await page.getByLabel("Prioritas pendanaan").selectOption("1,2");
-  await expect(page.getByText("LPDP")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "LPDP" })).toHaveCount(0);
   await page.getByRole("link", { name: "KAUST Fellowship" }).click();
   await expect(page).toHaveURL(/\/scholarships\//);
 });
@@ -73,7 +73,7 @@ test("program detail and comparison flow", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "KAUST MS CS" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Buat Aplikasi" })).toBeVisible();
   await expect(
-    page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Dashboard" }),
+    page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Ringkasan" }),
   ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Breadcrumb" }).getByText("KAUST MS CS"),

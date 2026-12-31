@@ -14,7 +14,7 @@ export function ApplicationSummary({
 }) {
   return (
     <Card>
-      <h2 className="text-lg font-semibold">Ringkasan Aplikasi</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Ringkasan Aplikasi</h2>
       {counts.total === 0 ? (
         <p className="mt-3 text-sm text-slate-600">
           Belum ada aplikasi.{" "}

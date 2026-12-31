@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { listDeadlines, parseDeadlineFilters } from "@/lib/queries/deadlines";
 import { DeadlineCard } from "@/components/deadlines/deadline-card";
 import { DeadlineFilters } from "@/components/deadlines/deadline-filters";
+import { PageHeader } from "@/components/ui/page-header";
 import { startOfTodayUtc } from "@/lib/dates";
 
 export default async function DeadlinesPage({
@@ -15,8 +17,19 @@ export default async function DeadlinesPage({
   const past = deadlines.filter((item) => item.date < today);
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold text-slate-900">Deadline</h1>
+    <section className="space-y-6">
+      <PageHeader
+        title="Deadline"
+        description="Setiap tanggal menampilkan tingkat keyakinan, sumber, dan tautan program atau beasiswa."
+        actions={
+          <Link
+            href="/calendar"
+            className="inline-flex rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Buka Kalender
+          </Link>
+        }
+      />
       <Suspense>
         <DeadlineFilters />
       </Suspense>

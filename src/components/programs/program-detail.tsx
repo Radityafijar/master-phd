@@ -4,6 +4,8 @@ import { FundingPriorityBadge } from "@/components/programs/funding-priority-bad
 import { RequirementsList } from "@/components/programs/requirements-list";
 import { ScholarshipCard } from "@/components/programs/scholarship-card";
 import { ConfidenceBadge } from "@/components/deadlines/confidence-badge";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card } from "@/components/ui/card";
 import { formatDateWib } from "@/lib/dates";
 
 type ProgramDetailData = {
@@ -48,37 +50,37 @@ export function ProgramDetail({
 }) {
   return (
     <article className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900">{program.name}</h1>
-        <p className="text-sm text-slate-600">
-          {program.university.name} · {program.university.country} · {program.level} ·{" "}
-          {program.field}
-        </p>
-        <p className="text-sm text-slate-600">
+      <PageHeader
+        title={program.name}
+        description={`${program.university.name} · ${program.university.country} · ${program.level} · ${program.field}`}
+        actions={
+          canCreateApplication ? (
+            <Link
+              href={`/applications?programId=${program.id}`}
+              className="inline-flex rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              Buat Aplikasi
+            </Link>
+          ) : null
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <FundingPriorityBadge priority={program.fundingPriority} />
+        <span className="text-sm text-slate-600">
           Intake: {program.targetIntake ?? "—"}
           {program.durationMonths ? ` · ${program.durationMonths} bulan` : ""}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <FundingPriorityBadge priority={program.fundingPriority} />
-          <span className="text-sm">Fit score: {program.fitScore ?? "—"}</span>
-        </div>
-        {canCreateApplication ? (
-          <Link
-            href={`/applications?programId=${program.id}`}
-            className="inline-flex rounded-md bg-indigo-600 px-3 py-2 text-sm text-white"
-          >
-            Buat Aplikasi
-          </Link>
-        ) : null}
-      </header>
+        </span>
+        <span className="text-sm text-slate-600">Fit score: {program.fitScore ?? "—"}</span>
+      </div>
 
-      <section>
-        <h2 className="mb-2 text-lg font-medium">Persyaratan</h2>
+      <Card>
+        <h2 className="mb-3 text-lg font-semibold">Persyaratan</h2>
         <RequirementsList items={program.requirements} />
-      </section>
+      </Card>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-medium">Beasiswa</h2>
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Beasiswa</h2>
         {program.scholarships.length === 0 ? (
           <p className="text-sm text-slate-600">Belum ada beasiswa terhubung.</p>
         ) : (
@@ -88,23 +90,23 @@ export function ProgramDetail({
         )}
       </section>
 
-      <section>
-        <h2 className="text-lg font-medium">Dukungan keluarga</h2>
-        <p className="text-sm text-slate-600">{program.familySupport ?? "—"}</p>
-      </section>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <h2 className="text-sm font-semibold">Dukungan keluarga</h2>
+          <p className="mt-2 text-sm text-slate-600">{program.familySupport ?? "—"}</p>
+        </Card>
+        <Card>
+          <h2 className="text-sm font-semibold">Aturan kerja remote</h2>
+          <p className="mt-2 text-sm text-slate-600">{program.remoteWorkRule ?? "—"}</p>
+        </Card>
+        <Card>
+          <h2 className="text-sm font-semibold">Stipend</h2>
+          <p className="mt-2 text-sm text-slate-600">{program.stipend ?? "—"}</p>
+        </Card>
+      </div>
 
-      <section>
-        <h2 className="text-lg font-medium">Aturan kerja remote</h2>
-        <p className="text-sm text-slate-600">{program.remoteWorkRule ?? "—"}</p>
-      </section>
-
-      <section>
-        <h2 className="text-lg font-medium">Stipend</h2>
-        <p className="text-sm text-slate-600">{program.stipend ?? "—"}</p>
-      </section>
-
-      <section className="space-y-1">
-        <h2 className="text-lg font-medium">Sumber dan verifikasi</h2>
+      <Card className="space-y-2">
+        <h2 className="text-lg font-semibold">Sumber dan verifikasi</h2>
         {program.sourceUrl ? (
           <a
             href={program.sourceUrl}
@@ -121,7 +123,7 @@ export function ProgramDetail({
           Diverifikasi: {formatDateWib(program.verifiedAt)}
         </p>
         <ConfidenceBadge confidence={program.confidence} />
-      </section>
+      </Card>
     </article>
   );
 }

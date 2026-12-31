@@ -1,0 +1,6 @@
+{
+  "name": "Grad School PM — Raditya",
+  "description": "Aplikasi project management dan pelacak riset studi S2/S3 berbeasiswa penuh (2027–2028) dengan Kanban, Gantt, modul persiapan tes, dan worker ingest HMAC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

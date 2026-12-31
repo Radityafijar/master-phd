@@ -4,7 +4,7 @@
 
 ## Project Status
 
-🚧 **In Development** — MVP 1 foundation (schema, auth, seed, layout) is in progress. UI mockups being generated in Google AI Studio.
+🚧 **In Development** — MVP 1 is on `main`. The UI now follows the AI Studio mockup, wired to Prisma and session auth.
 
 ## Local setup
 

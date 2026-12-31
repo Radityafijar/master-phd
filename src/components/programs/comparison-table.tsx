@@ -56,13 +56,13 @@ export function ComparisonTable({ programs }: { programs: CompareProgram[] }) {
   );
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
       <table className="min-w-full border-collapse text-sm">
         <thead>
           <tr>
-            <th className="border border-slate-200 bg-slate-50 p-2 text-left">Aspek</th>
+            <th className="border-b border-slate-200 bg-slate-50 p-3 text-left">Aspek</th>
             {programs.map((program) => (
-              <th key={program.id} className="border border-slate-200 p-2 text-left">
+              <th key={program.id} className="border-b border-slate-200 p-3 text-left">
                 <div className="flex items-start justify-between gap-2">
                   <span>{program.name}</span>
                   <Link
@@ -82,7 +82,7 @@ export function ComparisonTable({ programs }: { programs: CompareProgram[] }) {
         <tbody>
           {ROWS.map((row) => (
             <tr key={row.label}>
-              <th className="border border-slate-200 bg-slate-50 p-2 text-left font-medium">
+              <th className="border-b border-slate-100 bg-slate-50 p-3 text-left font-medium">
                 {row.label}
               </th>
               {programs.map((program) => {
@@ -92,7 +92,7 @@ export function ComparisonTable({ programs }: { programs: CompareProgram[] }) {
                 return (
                   <td
                     key={program.id}
-                    className={`border border-slate-200 p-2 ${
+                    className={`border-b border-slate-100 p-3 ${
                       highlight ? "bg-emerald-50 font-medium" : ""
                     }`}
                   >

@@ -4,7 +4,14 @@ import { startOfTodayUtc } from "@/lib/dates";
 export async function getDashboardData() {
   const today = startOfTodayUtc();
 
-  const [deadlines, applications, prepModules] = await Promise.all([
+  const [
+    deadlines,
+    applications,
+    prepModules,
+    tasks,
+    documents,
+    pendingReviewCount,
+  ] = await Promise.all([
     prisma.deadline.findMany({
       where: { date: { gte: today } },
       include: { program: true, scholarship: true },
@@ -20,22 +27,56 @@ export async function getDashboardData() {
         mockTests: { orderBy: { takenAt: "desc" }, take: 1 },
       },
     }),
+    prisma.task.groupBy({
+      by: ["status"],
+      _count: { status: true },
+    }),
+    prisma.document.groupBy({
+      by: ["status"],
+      _count: { status: true },
+    }),
+    prisma.reviewItem.count({ where: { status: "PENDING_REVIEW" } }),
   ]);
 
   const stageCounts = Object.fromEntries(
     applications.map((row) => [row.stage, row._count.stage]),
   );
+  const taskCounts = Object.fromEntries(
+    tasks.map((row) => [row.status, row._count.status]),
+  );
+  const documentCounts = Object.fromEntries(
+    documents.map((row) => [row.status, row._count.status]),
+  );
+  const taskTotal = tasks.reduce((sum, row) => sum + row._count.status, 0);
+  const taskDone = taskCounts.DONE ?? 0;
+  const documentTotal = documents.reduce((sum, row) => sum + row._count.status, 0);
+  const documentReady =
+    (documentCounts.DRAFT_READY ?? 0) +
+    (documentCounts.SUBMITTED ?? 0) +
+    (documentCounts.VERIFIED ?? 0);
 
   return {
     deadlines,
+    nearestDeadline: deadlines[0] ?? null,
     applications: {
       researching: stageCounts.RESEARCHING ?? 0,
       preparing: stageCounts.PREPARING ?? 0,
       submitted: stageCounts.SUBMITTED ?? 0,
-      offered:
-        (stageCounts.OFFER ?? 0) + (stageCounts.ACCEPTED ?? 0),
+      offered: (stageCounts.OFFER ?? 0) + (stageCounts.ACCEPTED ?? 0),
       total: applications.reduce((sum, row) => sum + row._count.stage, 0),
     },
     prepModules,
+    tasks: {
+      total: taskTotal,
+      done: taskDone,
+      percent: taskTotal === 0 ? 0 : Math.round((taskDone / taskTotal) * 100),
+    },
+    documents: {
+      total: documentTotal,
+      ready: documentReady,
+      percent:
+        documentTotal === 0 ? 0 : Math.round((documentReady / documentTotal) * 100),
+    },
+    pendingReviewCount,
   };
 }

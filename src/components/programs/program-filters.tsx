@@ -11,6 +11,9 @@ type Options = {
   shortlistTiers: string[];
 };
 
+const selectClass =
+  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm";
+
 export function ProgramFilters({ options }: { options: Options }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -30,7 +33,7 @@ export function ProgramFilters({ options }: { options: Options }) {
       <label className="text-sm">
         Negara
         <select
-          className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+          className={selectClass}
           value={searchParams.get("country") ?? ""}
           onChange={(event) => update("country", event.target.value)}
         >
@@ -45,7 +48,7 @@ export function ProgramFilters({ options }: { options: Options }) {
       <label className="text-sm">
         Bidang
         <select
-          className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+          className={selectClass}
           value={searchParams.get("field") ?? ""}
           onChange={(event) => update("field", event.target.value)}
         >
@@ -60,7 +63,7 @@ export function ProgramFilters({ options }: { options: Options }) {
       <label className="text-sm">
         Jenjang
         <select
-          className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+          className={selectClass}
           value={searchParams.get("level") ?? ""}
           onChange={(event) => update("level", event.target.value)}
         >
@@ -75,7 +78,7 @@ export function ProgramFilters({ options }: { options: Options }) {
       <label className="text-sm">
         Window
         <select
-          className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+          className={selectClass}
           value={searchParams.get("windowTag") ?? ""}
           onChange={(event) => update("windowTag", event.target.value)}
         >
@@ -90,7 +93,7 @@ export function ProgramFilters({ options }: { options: Options }) {
       <label className="text-sm">
         Shortlist
         <select
-          className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+          className={selectClass}
           value={searchParams.get("shortlistTier") ?? ""}
           onChange={(event) => update("shortlistTier", event.target.value)}
         >
@@ -105,7 +108,7 @@ export function ProgramFilters({ options }: { options: Options }) {
       <label className="text-sm">
         Prioritas pendanaan
         <select
-          className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+          className={selectClass}
           value={searchParams.get("fundingPriority") ?? ""}
           onChange={(event) => update("fundingPriority", event.target.value)}
         >
@@ -135,10 +138,7 @@ export function ProgramFilters({ options }: { options: Options }) {
         />
         Tampilkan deprioritized
       </label>
-      <Button
-        variant="secondary"
-        onClick={() => router.push("/programs")}
-      >
+      <Button variant="secondary" onClick={() => router.push("/programs")}>
         Reset filter
       </Button>
     </form>

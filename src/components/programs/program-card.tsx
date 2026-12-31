@@ -29,7 +29,7 @@ export function ProgramCard({ program }: ProgramCardProps) {
         <div>
           <Link
             href={`/programs/${program.id}`}
-            className="text-base font-semibold text-slate-900 hover:underline"
+            className="text-base font-semibold text-slate-900 hover:text-indigo-700 hover:underline"
           >
             {program.name}
           </Link>

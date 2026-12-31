@@ -13,7 +13,7 @@ type DeadlineItem = {
 export function DeadlinesWidget({ deadlines }: { deadlines: DeadlineItem[] }) {
   return (
     <Card>
-      <h2 className="text-lg font-semibold">Deadline Mendatang</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Deadline Mendatang</h2>
       {deadlines.length === 0 ? (
         <p className="mt-3 text-sm text-slate-600">
           Belum ada deadline.{" "}
@@ -28,10 +28,14 @@ export function DeadlinesWidget({ deadlines }: { deadlines: DeadlineItem[] }) {
             return (
               <li
                 key={deadline.id}
-                className={soon ? "rounded-md bg-red-50 p-2 text-red-800" : ""}
+                className={
+                  soon
+                    ? "rounded-lg bg-rose-50 p-2 text-rose-800"
+                    : "rounded-lg bg-slate-50 p-2"
+                }
               >
                 <p className="text-sm font-medium">{deadline.title}</p>
-                <p className="text-xs">
+                <p className="font-mono text-xs tabular-nums">
                   {formatDateWib(deadline.date)} ·{" "}
                   {deadline.program?.name ?? deadline.scholarship?.name ?? "—"}
                 </p>

@@ -16,7 +16,7 @@ export function PrepProgressWidget({ modules }: { modules: PrepModuleItem[] }) {
 
   return (
     <Card>
-      <h2 className="text-lg font-semibold">Progres Persiapan</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Progres Persiapan</h2>
       {modules.length === 0 ? (
         <p className="mt-3 text-sm text-slate-600">Belum ada modul persiapan.</p>
       ) : (

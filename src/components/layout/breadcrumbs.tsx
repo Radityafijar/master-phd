@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useBreadcrumbLabel } from "@/components/layout/breadcrumb-context";
 
 const LABELS: Record<string, string> = {
   programs: "Programs",
@@ -18,6 +19,8 @@ const LABELS: Record<string, string> = {
 
 export function Breadcrumbs({ currentLabel }: { currentLabel?: string }) {
   const pathname = usePathname();
+  const context = useBreadcrumbLabel();
+  const label = currentLabel ?? context.currentLabel;
   const segments = pathname.split("/").filter(Boolean);
 
   const crumbs = [
@@ -27,7 +30,7 @@ export function Breadcrumbs({ currentLabel }: { currentLabel?: string }) {
       const isLast = index === segments.length - 1;
       return {
         href,
-        label: isLast && currentLabel ? currentLabel : (LABELS[segment] ?? segment),
+        label: isLast && label ? label : (LABELS[segment] ?? segment),
       };
     }),
   ];

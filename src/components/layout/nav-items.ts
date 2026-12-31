@@ -115,6 +115,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/tasks/board": "Kanban Tugas",
   "/tasks/timeline": "Timeline / Gantt",
   "/applications": "Pipeline Aplikasi",
+  "/applications/[id]": "Detail Aplikasi",
   "/documents": "Checklist Dokumen",
   "/prep": "Persiapan Belajar",
   "/supervisors": "Supervisor Outreach",

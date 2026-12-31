@@ -1,0 +1,598 @@
+// Grad School PM — Prisma schema (PostgreSQL)
+// Catatan: setiap fakta riset menyimpan sourceUrl, verifiedAt, confidence, dan reviewStatus.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Auth & pengguna ----------
+enum Role {
+  OWNER
+  VIEWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(VIEWER)
+  createdAt    DateTime @default(now())
+  sessions     Session[]
+  tasksAssigned Task[]  @relation("TaskAssignee")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Provenance & review ----------
+enum ReviewStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUPERSEDED
+}
+
+enum Confidence {
+  HIGH_OFFICIAL
+  MEDIUM_SECONDARY
+  ESTIMATED_PREVIOUS_CYCLE
+  UNVERIFIED
+}
+
+enum WindowTag {
+  LATE_FALL_2027
+  SPRING_2028
+  FALL_2028
+  PREREQUISITE
+  DEPRIORITIZED_EARLY_2027
+  IN_WINDOW
+  INFO
+}
+
+model Source {
+  id          String   @id @default(cuid())
+  externalKey String?  @unique
+  url         String
+  title       String?
+  publisher   String?
+  isOfficial  Boolean  @default(false)
+  accessedAt  DateTime?
+  createdAt   DateTime @default(now())
+}
+
+// ---------- Data riset ----------
+model University {
+  id          String       @id @default(cuid())
+  externalKey String       @unique
+  name        String
+  country     String
+  region      String?
+  city        String?
+  status      String?
+  strengths   String?
+  officialUrl String?
+  excluded    Boolean      @default(false)
+  verifiedAt  DateTime?
+  confidence  Confidence   @default(UNVERIFIED)
+  reviewStatus ReviewStatus @default(APPROVED)
+  programs    Program[]
+  supervisors Supervisor[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Program {
+  id                 String       @id @default(cuid())
+  externalKey        String       @unique
+  universityId       String
+  name               String
+  level              String
+  field              String
+  targetIntake       String?
+  intakeStartDate    DateTime?    @db.Date
+  windowTag          WindowTag    @default(IN_WINDOW)
+  deadline           DateTime?    @db.Date
+  deadlineBasis      String?
+  priority           String?
+  shortlistTier      String       @default("longlist")
+  shortlistRank      Int?
+  scholarshipSummary String?
+  fitScore           Int?
+  fitScoreBase       Int?
+  fundingPriority    Int?
+  fundingCategory    String?
+  primaryNonLpdpFunding String?
+  fundingSourceUrl   String?
+  fundingNote        String?
+  backupFunding      String?
+  fundingScoreAdjustment Int?
+  futureNonLpdpFunding String?
+  stipend            String?
+  tuitionNote        String?
+  minGpa             String?
+  englishReq         String?
+  greReq             String?
+  remoteWorkRule     String?
+  familySupport      String?
+  notes              String?
+  sourceUrl          String?
+  verifiedAt         DateTime?
+  confidence         Confidence   @default(UNVERIFIED)
+  reviewStatus       ReviewStatus @default(APPROVED)
+  university         University   @relation(fields: [universityId], references: [id])
+  requirements       Requirement[]
+  deadlines          Deadline[]
+  applications       Application[]
+  scholarships       ProgramScholarship[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([windowTag, shortlistTier])
+  @@index([fundingPriority])
+}
+
+model Scholarship {
+  id              String       @id @default(cuid())
+  externalKey     String       @unique
+  name            String
+  provider        String?
+  targetCountries String?
+  levels          String?
+  targetIntake    String?
+  windowTag       WindowTag    @default(IN_WINDOW)
+  openDate        DateTime?    @db.Date
+  deadline        DateTime?    @db.Date
+  deadlineBasis   String?
+  priority        String?
+  fundingPriority Int?
+  fundingCategory String?
+  tuitionCoverage String?
+  livingStipend   String?
+  familyAllowance String?
+  otherBenefits   String?
+  bondOrWorkRule  String?
+  sourceUrl       String?
+  verifiedAt      DateTime?
+  confidence      Confidence   @default(UNVERIFIED)
+  reviewStatus    ReviewStatus @default(APPROVED)
+  programs        ProgramScholarship[]
+  deadlines       Deadline[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model ProgramScholarship {
+  programId     String
+  scholarshipId String
+  program       Program     @relation(fields: [programId], references: [id], onDelete: Cascade)
+  scholarship   Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+
+  @@id([programId, scholarshipId])
+}
+
+model Deadline {
+  id            String       @id @default(cuid())
+  externalKey   String       @unique
+  date          DateTime     @db.Date
+  title         String
+  category      String?
+  relatedKey    String?
+  programId     String?
+  scholarshipId String?
+  windowTag     WindowTag    @default(IN_WINDOW)
+  urgency       String?
+  fundingPriority Int?
+  actionNeeded  String?
+  status        String?
+  dateBasis     String?
+  sourceUrl     String?
+  verifiedAt    DateTime?
+  confidence    Confidence   @default(UNVERIFIED)
+  reviewStatus  ReviewStatus @default(APPROVED)
+  program       Program?     @relation(fields: [programId], references: [id])
+  scholarship   Scholarship? @relation(fields: [scholarshipId], references: [id])
+  tasks         Task[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([date])
+}
+
+model Requirement {
+  id           String       @id @default(cuid())
+  externalKey  String       @unique
+  programId    String?
+  requirement  String
+  mandatory    Boolean      @default(true)
+  status       String       @default("Not Started")
+  targetDate   DateTime?    @db.Date
+  notes        String?
+  sourceUrl    String?
+  verifiedAt   DateTime?
+  reviewStatus ReviewStatus @default(APPROVED)
+  program      Program?     @relation(fields: [programId], references: [id])
+}
+
+// ---------- Project management ----------
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  REVIEW
+  DONE
+}
+
+enum Priority {
+  P1
+  P2
+  P3
+  P4
+}
+
+model Goal {
+  id          String      @id @default(cuid())
+  title       String
+  description String?
+  targetDate  DateTime?   @db.Date
+  status      String      @default("active")
+  milestones  Milestone[]
+  createdAt   DateTime    @default(now())
+}
+
+model Milestone {
+  id        String    @id @default(cuid())
+  goalId    String
+  title     String
+  dueDate   DateTime? @db.Date
+  status    String    @default("planned")
+  goal      Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+}
+
+model Task {
+  id           String     @id @default(cuid())
+  title        String
+  description  String?
+  status       TaskStatus @default(TODO)
+  priority     Priority   @default(P3)
+  startDate    DateTime?  @db.Date
+  dueDate      DateTime?  @db.Date
+  estimateMin  Int?
+  position     Int        @default(0)
+  milestoneId  String?
+  applicationId String?
+  prepModuleId String?
+  deadlineId   String?
+  assigneeId   String?
+  parentId     String?
+  milestone    Milestone?   @relation(fields: [milestoneId], references: [id])
+  application  Application? @relation(fields: [applicationId], references: [id])
+  prepModule   PrepModule?  @relation(fields: [prepModuleId], references: [id])
+  deadline     Deadline?    @relation(fields: [deadlineId], references: [id])
+  assignee     User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  parent       Task?        @relation("Subtasks", fields: [parentId], references: [id])
+  subtasks     Task[]       @relation("Subtasks")
+  dependsOn    TaskDependency[] @relation("Dependent")
+  dependents   TaskDependency[] @relation("Dependency")
+  checklist    ChecklistItem[]
+  sessions     StudySession[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([status, dueDate])
+}
+
+model TaskDependency {
+  taskId      String
+  dependsOnId String
+  task        Task @relation("Dependent", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn   Task @relation("Dependency", fields: [dependsOnId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnId])
+}
+
+model ChecklistItem {
+  id        String   @id @default(cuid())
+  taskId    String?
+  prepModuleId String?
+  title     String
+  done      Boolean  @default(false)
+  position  Int      @default(0)
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  prepModule PrepModule? @relation(fields: [prepModuleId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Pipeline aplikasi ----------
+enum ApplicationStage {
+  RESEARCHING
+  SHORTLISTED
+  PREPARING
+  READY_TO_SUBMIT
+  SUBMITTED
+  INTERVIEW
+  OFFER
+  WAITLISTED
+  REJECTED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+model Application {
+  id            String           @id @default(cuid())
+  programId     String
+  intake        String?
+  stage         ApplicationStage @default(RESEARCHING)
+  fundingPlan   String?
+  portalUrl     String?
+  submittedAt   DateTime?
+  decisionAt    DateTime?
+  notes         String?
+  program       Program          @relation(fields: [programId], references: [id])
+  stageHistory  ApplicationStageEvent[]
+  documents     Document[]
+  tasks         Task[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model ApplicationStageEvent {
+  id            String           @id @default(cuid())
+  applicationId String
+  fromStage     ApplicationStage?
+  toStage       ApplicationStage
+  note          String?
+  changedAt     DateTime         @default(now())
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+enum DocumentStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  DRAFT_READY
+  SUBMITTED
+  VERIFIED
+}
+
+model Document {
+  id            String         @id @default(cuid())
+  name          String
+  category      String
+  status        DocumentStatus @default(NOT_STARTED)
+  priority      String?
+  owner         String?
+  targetDate    DateTime?      @db.Date
+  fileUrl       String?
+  notes         String?
+  applicationId String?
+  application   Application?   @relation(fields: [applicationId], references: [id])
+  updatedAt     DateTime       @updatedAt
+}
+
+enum OutreachStatus {
+  NOT_CONTACTED
+  EMAIL_SENT
+  FOLLOW_UP_SENT
+  REPLIED_POSITIVE
+  INTERVIEW_SCHEDULED
+  DECLINED
+}
+
+model Supervisor {
+  id            String         @id @default(cuid())
+  externalKey   String?        @unique
+  name          String
+  universityId  String?
+  department    String?
+  researchAreas String?
+  profileUrl    String?
+  email         String?
+  fitNote       String?
+  outreachStatus OutreachStatus @default(NOT_CONTACTED)
+  lastContactAt DateTime?
+  nextAction    String?
+  university    University?    @relation(fields: [universityId], references: [id])
+}
+
+// ---------- Learning prep ----------
+enum PrepType {
+  IELTS
+  TOEFL
+  GRE
+  SOP
+  RESEARCH_PROPOSAL
+  LOR
+  SUPERVISOR_OUTREACH
+  LPDP
+  OTHER
+}
+
+model PrepModule {
+  id          String     @id @default(cuid())
+  type        PrepType
+  title       String
+  description String?
+  targetScore String?
+  targetDate  DateTime?  @db.Date
+  status      String     @default("not_started")
+  checklist   ChecklistItem[]
+  sessions    StudySession[]
+  mockTests   MockTest[]
+  tasks       Task[]
+  createdAt   DateTime   @default(now())
+}
+
+model StudySession {
+  id           String      @id @default(cuid())
+  prepModuleId String
+  taskId       String?
+  startedAt    DateTime
+  durationMin  Int
+  focus        String?
+  notes        String?
+  prepModule   PrepModule  @relation(fields: [prepModuleId], references: [id], onDelete: Cascade)
+  task         Task?       @relation(fields: [taskId], references: [id])
+}
+
+model MockTest {
+  id           String     @id @default(cuid())
+  prepModuleId String
+  testType     PrepType
+  takenAt      DateTime
+  overall      Float?
+  sectionScores Json?     // contoh: {"listening":6.5,"reading":7.0,"writing":6.0,"speaking":6.5}
+  source       String?
+  notes        String?
+  prepModule   PrepModule @relation(fields: [prepModuleId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Research jobs, ingest, audit ----------
+enum ResearchJobStatus {
+  DRAFT
+  QUEUED
+  DISPATCHED
+  IN_PROGRESS
+  RESULTS_RECEIVED
+  IN_REVIEW
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model WorkerClient {
+  id            String   @id @default(cuid())
+  name          String
+  keyId         String   @unique   // dikirim di header X-Worker-Key-Id
+  secretHash    String             // hash bearer token (opsional)
+  hmacSecretEnc String             // secret HMAC terenkripsi (AES-GCM dengan APP_ENCRYPTION_KEY)
+  callbackUrl   String?            // endpoint worker untuk outgoing webhook
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  jobs          ResearchJob[]
+  batches       IngestBatch[]
+}
+
+model ResearchJob {
+  id            String            @id @default(cuid())
+  title         String
+  instructions  String
+  targetType    String?           // program | scholarship | deadline | university | general
+  targetKey     String?
+  status        ResearchJobStatus @default(QUEUED)
+  priority      Priority          @default(P2)
+  workerId      String?
+  dueAt         DateTime?
+  claimedAt     DateTime?
+  leaseUntil    DateTime?
+  completedAt   DateTime?
+  resultSummary String?
+  errorMessage  String?
+  worker        WorkerClient?     @relation(fields: [workerId], references: [id])
+  batches       IngestBatch[]
+  deliveries    WebhookDelivery[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([status, priority])
+}
+
+model WebhookDelivery {
+  id           String      @id @default(cuid())
+  jobId        String
+  url          String
+  attempt      Int         @default(1)
+  statusCode   Int?
+  success      Boolean     @default(false)
+  error        String?
+  nextRetryAt  DateTime?
+  createdAt    DateTime    @default(now())
+  job          ResearchJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model IngestBatch {
+  id             String       @id @default(cuid())
+  workerId       String
+  jobId          String?
+  idempotencyKey String       @unique
+  payloadHash    String
+  receivedAt     DateTime     @default(now())
+  itemCount      Int          @default(0)
+  worker         WorkerClient @relation(fields: [workerId], references: [id])
+  job            ResearchJob? @relation(fields: [jobId], references: [id])
+  items          ReviewItem[]
+}
+
+enum IngestEntity {
+  UNIVERSITY
+  PROGRAM
+  SCHOLARSHIP
+  DEADLINE
+  REQUIREMENT
+  SOURCE
+}
+
+enum IngestOperation {
+  UPSERT
+  DELETE
+}
+
+model ReviewItem {
+  id           String          @id @default(cuid())
+  batchId      String
+  entity       IngestEntity
+  operation    IngestOperation @default(UPSERT)
+  externalKey  String
+  proposedData Json
+  currentData  Json?           // snapshot data live saat ingest (untuk diff)
+  sourceUrl    String
+  verifiedAt   DateTime
+  confidence   Confidence      @default(UNVERIFIED)
+  status       ReviewStatus    @default(PENDING_REVIEW)
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+  batch        IngestBatch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  createdAt    DateTime        @default(now())
+
+  @@index([status, entity])
+  @@index([entity, externalKey])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorType  String   // user | worker | system
+  actorId    String?
+  action     String   // ingest.received | review.approved | review.rejected | job.claimed | entity.updated ...
+  entity     String?
+  entityKey  String?
+  before     Json?
+  after      Json?
+  sourceUrl  String?
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entity, entityKey])
+  @@index([createdAt])
+}
+
+model RequestNonce {
+  id        String   @id @default(cuid())
+  keyId     String
+  nonce     String
+  createdAt DateTime @default(now())
+
+  @@unique([keyId, nonce])
+}

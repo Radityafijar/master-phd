@@ -1,0 +1,152 @@
+name: "🚀 Feature / Story"
+description: "New feature or user story derived from PRD"
+title: "[Feature]: "
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Feature / Story Template
+        Use this template for features derived from PRD requirements.
+        See `docs/agents/skills/prd-to-issues/SKILL.md` for detailed guidelines.
+
+  - type: input
+    id: prd-section
+    attributes:
+      label: "PRD Section"
+      description: "Reference to the PRD section (e.g., '4.2 Riset Program & Beasiswa')"
+      placeholder: "4.X Section Name"
+    validations:
+      required: true
+
+  - type: input
+    id: requirement-id
+    attributes:
+      label: "Requirement ID"
+      description: "Functional or Non-Functional requirement ID"
+      placeholder: "FR-001 or NFR-001"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mvp-phase
+    attributes:
+      label: "MVP Phase"
+      description: "Which MVP phase does this belong to?"
+      options:
+        - MVP 1 (Auth, DB, Programs/Scholarships/Calendar)
+        - MVP 2 (Goals, Tasks, Kanban, Pipeline, Documents)
+        - MVP 3 (Prep modules, Study sessions, Mock tests)
+        - MVP 4 (Worker integration, Ingest API, Review queue)
+        - Post-MVP
+    validations:
+      required: true
+
+  - type: input
+    id: dependencies
+    attributes:
+      label: "Dependencies"
+      description: "Issue numbers this depends on (comma-separated) or 'None'"
+      placeholder: "#1, #2 or None"
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-story
+    attributes:
+      label: "User Story"
+      description: "As a [persona], I want [goal], so that [value]"
+      placeholder: |
+        As an **Owner**,
+        I want [specific goal from PRD],
+        So that [value/outcome].
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: "2-3 sentences describing the feature using PRD terminology"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: "Acceptance Criteria"
+      description: "Use Given/When/Then format. Include happy path, error handling, and edge cases."
+      placeholder: |
+        ### AC1: Happy Path
+        ```gherkin
+        Given [precondition]
+        When [action]
+        Then [expected outcome]
+        ```
+
+        ### AC2: Error Handling
+        ```gherkin
+        Given [error condition]
+        When [action]
+        Then [error response]
+        ```
+
+        ### AC3: Empty State
+        ```gherkin
+        Given [empty data condition]
+        When [action]
+        Then [empty state behavior]
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical-scope
+    attributes:
+      label: "Technical Scope"
+      description: "Files to create/modify, data models, API endpoints"
+      placeholder: |
+        ### Files to Create/Modify
+        - [ ] `path/to/file.ts` — Description
+
+        ### Data Model
+        - Model: `ModelName`
+        - Key fields: `field1`, `field2`
+
+        ### API Endpoints
+        - `GET /api/internal/resource` — Description
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: "Out of Scope"
+      description: "What this issue does NOT cover"
+      placeholder: |
+        - Feature X (future phase)
+        - Enhancement Y (separate issue)
+    validations:
+      required: true
+
+  - type: textarea
+    id: test-plan
+    attributes:
+      label: "Test Plan"
+      description: "Unit, integration, and E2E tests needed"
+      placeholder: |
+        - [ ] Unit tests for validation logic
+        - [ ] Integration tests for API endpoint
+        - [ ] E2E test for user flow
+    validations:
+      required: false
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: "Open Questions"
+      description: "Questions that need PM/stakeholder input before implementation. Mark each with [OPEN QUESTION]."
+      placeholder: |
+        - [ ] **[OPEN QUESTION]**: Question needing clarification
+    validations:
+      required: false

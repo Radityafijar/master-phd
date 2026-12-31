@@ -1,0 +1,42 @@
+---
+description: "Coding conventions for the master-phd Next.js application"
+alwaysApply: true
+---
+
+# Coding Conventions
+
+## TypeScript
+- Use strict mode
+- Prefer `type` over `interface` for object shapes
+- Use Zod for runtime validation at API boundaries
+- Named exports preferred over default exports
+
+## React / Next.js
+- Use Server Components by default
+- Client Components only for interactivity (useState, useEffect, event handlers)
+- Use `next/navigation` for routing, not `next/router`
+- Follow App Router file conventions
+
+## Database / Prisma
+- Use transactions for operations touching multiple tables
+- Always handle relations explicitly
+- Use `externalKey` field for external identifiers (not database `id`)
+- Timestamps stored as UTC, displayed in WIB (Asia/Jakarta)
+
+## API Design
+- Internal APIs: `/api/internal/*` — protected by session auth, OWNER role for mutations
+- Worker APIs: `/api/worker/*` — protected by HMAC signature verification
+- Request/response validation with Zod schemas
+- Structured errors: `{ error: "message" }`
+
+## Naming
+- Files: kebab-case (e.g., `deadline-countdown.tsx`)
+- Components: PascalCase (e.g., `DeadlineCountdown`)
+- Functions/variables: camelCase
+- Database columns: match Prisma schema (camelCase)
+- API routes: kebab-case paths
+
+## Testing
+- Unit tests for pure business logic
+- Integration tests for API endpoints with database
+- E2E tests for critical user flows

@@ -1,0 +1,85 @@
+name: "🔬 Research Task"
+description: "Investigation or research needed before implementation"
+title: "[Research]: "
+labels: ["research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Research Task Template
+        Use this when investigation is needed before implementation can begin.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: "Research Question"
+      description: "What do we need to find out?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "Context"
+      description: "Why is this research needed? What decision does it inform?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: "Research Scope"
+      description: "What should be investigated?"
+      placeholder: |
+        - [ ] Topic 1 to investigate
+        - [ ] Topic 2 to investigate
+        - [ ] Specific question to answer
+    validations:
+      required: true
+
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: "Expected Deliverables"
+      description: "What should be produced from this research?"
+      placeholder: |
+        - [ ] Summary of findings
+        - [ ] Recommendation with pros/cons
+        - [ ] PoC code (if applicable)
+        - [ ] Updated docs/specs
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: "Acceptance Criteria"
+      description: "How do we know the research is complete?"
+      placeholder: |
+        ### AC1: Research Complete
+        ```gherkin
+        Given the research question
+        When investigation is complete
+        Then a summary document exists with findings
+        And a recommendation is made with justification
+        ```
+    validations:
+      required: true
+
+  - type: input
+    id: related-issues
+    attributes:
+      label: "Related Issues"
+      description: "Issues blocked by or related to this research"
+      placeholder: "#123, #456"
+    validations:
+      required: false
+
+  - type: input
+    id: time-box
+    attributes:
+      label: "Time Box"
+      description: "Maximum time to spend on this research"
+      placeholder: "4 hours, 1 day, etc."
+    validations:
+      required: false

@@ -122,6 +122,20 @@ export function ProgramFilters({ options }: { options: Options }) {
           <option value="6">6</option>
         </select>
       </label>
+      <label className="text-sm">
+        GRE
+        <select
+          className={selectClass}
+          value={searchParams.get("gre") ?? ""}
+          onChange={(event) => update("gre", event.target.value)}
+          aria-label="GRE"
+        >
+          <option value="">Semua</option>
+          <option value="required">GRE Required</option>
+          <option value="optional">GRE Optional</option>
+          <option value="none">No GRE Required</option>
+        </select>
+      </label>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

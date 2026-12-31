@@ -114,7 +114,15 @@ export default async function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <DeadlinesWidget deadlines={data.deadlines} />
         <ApplicationSummary counts={data.applications} />
-        <PrepProgressWidget modules={data.prepModules} />
+        <PrepProgressWidget
+          modules={data.prepModules}
+          weeklyHours={data.weeklyHours.thisWeekHours}
+          lastFourWeeks={data.weeklyHours.lastFourWeeks}
+          recentScores={data.recentScores}
+          scoreComparison={data.scoreComparison}
+          preparingGre={data.preparingGre}
+          greRequiredCount={data.greRequiredCount}
+        />
         {user?.role === "OWNER" ? <QuickActions /> : null}
       </div>
     </section>

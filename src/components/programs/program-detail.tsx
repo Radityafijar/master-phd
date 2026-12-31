@@ -7,6 +7,12 @@ import { ConfidenceBadge } from "@/components/deadlines/confidence-badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { formatDateWib } from "@/lib/dates";
+import { Badge } from "@/components/ui/badge";
+import {
+  detectGreStatus,
+  extractGreMinimumScore,
+  greBadgeLabel,
+} from "@/lib/gre-detection";
 
 type ProgramDetailData = {
   id: string;
@@ -20,6 +26,7 @@ type ProgramDetailData = {
   familySupport: string | null;
   remoteWorkRule: string | null;
   stipend: string | null;
+  greReq?: string | null;
   sourceUrl: string | null;
   verifiedAt: Date | null;
   confidence: Confidence;
@@ -48,6 +55,12 @@ export function ProgramDetail({
   program: ProgramDetailData;
   canCreateApplication: boolean;
 }) {
+  const greStatus = detectGreStatus(program.requirements, program.greReq);
+  const greMinimum = extractGreMinimumScore([
+    program.greReq,
+    ...program.requirements.map((item) => item.requirement),
+  ]);
+
   return (
     <article className="space-y-6">
       <PageHeader
@@ -67,6 +80,11 @@ export function ProgramDetail({
 
       <div className="flex flex-wrap items-center gap-2">
         <FundingPriorityBadge priority={program.fundingPriority} />
+        {greBadgeLabel(greStatus) ? (
+          <Badge tone={greStatus === "required" ? "red" : "yellow"}>
+            {greBadgeLabel(greStatus)}
+          </Badge>
+        ) : null}
         <span className="text-sm text-slate-600">
           Intake: {program.targetIntake ?? "—"}
           {program.durationMonths ? ` · ${program.durationMonths} bulan` : ""}
@@ -76,7 +94,11 @@ export function ProgramDetail({
 
       <Card>
         <h2 className="mb-3 text-lg font-semibold">Persyaratan</h2>
-        <RequirementsList items={program.requirements} />
+        <RequirementsList
+          items={program.requirements}
+          highlightGre={greStatus === "required"}
+          greMinimumScore={greMinimum}
+        />
       </Card>
 
       <section className="space-y-3">

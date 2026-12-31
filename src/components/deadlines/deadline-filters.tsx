@@ -27,11 +27,11 @@ export function DeadlineFilters() {
   }
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4">
       <label className="text-sm">
         Window
         <select
-          className="mt-1 block rounded-md border border-slate-300 px-2 py-2"
+          className="mt-1 block rounded-lg border border-slate-300 px-2 py-2"
           value={searchParams.get("windowTag") ?? ""}
           onChange={(event) => update("windowTag", event.target.value)}
         >

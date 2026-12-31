@@ -7,10 +7,10 @@ export function ScholarshipFilters() {
   const searchParams = useSearchParams();
 
   return (
-    <label className="block max-w-xs text-sm">
+    <label className="block max-w-xs rounded-xl border border-slate-200 bg-white p-4 text-sm">
       Prioritas pendanaan
       <select
-        className="mt-1 w-full rounded-md border border-slate-300 px-2 py-2"
+        className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2"
         value={searchParams.get("fundingPriority") ?? ""}
         onChange={(event) => {
           const params = new URLSearchParams(searchParams.toString());

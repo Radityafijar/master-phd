@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import {
   listProgramFilterOptions,
@@ -7,7 +8,9 @@ import {
 } from "@/lib/queries/programs";
 import { ProgramFilters } from "@/components/programs/program-filters";
 import { ProgramsBrowser } from "@/components/programs/programs-browser";
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ViewerReadOnlyNotice } from "@/components/ui/viewer-notice";
 
 export default async function ProgramsPage({
   searchParams,
@@ -27,23 +30,28 @@ export default async function ProgramsPage({
   ]);
 
   return (
-    <section className="space-y-4 pb-20">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-slate-900">Program</h1>
-        {user?.role === "OWNER" ? (
-          <span className="sr-only">Owner dapat mengelola program</span>
-        ) : null}
-      </div>
+    <section className="space-y-6 pb-20">
+      <PageHeader
+        title="Program Studi"
+        description="Shortlist S2/S3 dengan filter negara, bidang, jendela studi, dan prioritas pendanaan. LPDP tetap terlihat sebagai fallback terendah."
+      />
+      {user?.role === "VIEWER" ? <ViewerReadOnlyNotice pageName="Program" /> : null}
       <Suspense>
         <ProgramFilters options={options} />
       </Suspense>
       {programs.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <p>Tidak ada program yang cocok</p>
-          <Link href="/programs" className="mt-3 inline-block text-sm text-indigo-700">
-            Reset filter
-          </Link>
-        </div>
+        <EmptyState
+          title="Tidak ada program yang cocok"
+          description="Ubah filter atau reset pencarian untuk melihat shortlist lengkap."
+          action={
+            <Link
+              href="/programs"
+              className="inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+            >
+              Reset filter
+            </Link>
+          }
+        />
       ) : (
         <Suspense>
           <ProgramsBrowser programs={programs} initialIds={selectedIds} />

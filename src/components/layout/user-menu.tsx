@@ -32,22 +32,22 @@ export function UserMenu({ user }: { user: SessionUser }) {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-2 w-64 rounded-md border border-slate-200 bg-white p-3 shadow-lg"
+          className="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 shadow-lg"
         >
           <p className="text-sm font-medium text-slate-900">{user.name}</p>
           <p className="text-xs text-slate-500">{user.email}</p>
           <div className="mt-2">
             <Badge tone={user.role === "OWNER" ? "indigo" : "gray"}>
-              {user.role === "OWNER" ? "Owner" : "Viewer"}
+              {user.role === "OWNER" ? "Owner • Akses Penuh" : "Viewer • Hanya Baca"}
             </Badge>
           </div>
           {user.role === "OWNER" ? (
             <Link
               href="/settings"
-              className="mt-3 block rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+              className="mt-3 block rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
               onClick={() => setOpen(false)}
             >
-              Settings
+              Pengaturan
             </Link>
           ) : null}
           <Button className="mt-3 w-full" variant="secondary" onClick={logout}>

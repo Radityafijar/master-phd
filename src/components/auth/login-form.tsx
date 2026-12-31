@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
@@ -38,7 +38,7 @@ export function LoginForm() {
   }
 
   return (
-    <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+    <form className="space-y-4" onSubmit={onSubmit}>
       <label className="block text-sm font-medium text-slate-700">
         Email
         <Input
@@ -63,10 +63,19 @@ export function LoginForm() {
           required
         />
       </label>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <Button className="w-full" type="submit" disabled={pending}>
-        {pending ? "Memproses..." : "Masuk"}
-      </Button>
+      {error ? (
+        <p className="text-xs font-medium text-rose-600" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <button
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
+        type="submit"
+        disabled={pending}
+      >
+        <span>{pending ? "Memproses..." : "Masuk"}</span>
+        <ArrowRight className="h-4 w-4" />
+      </button>
     </form>
   );
 }

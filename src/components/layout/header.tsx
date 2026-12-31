@@ -27,7 +27,9 @@ export function Header({
         ? "Detail Modul Persiapan"
         : pathname.startsWith("/scholarships/")
           ? "Detail Beasiswa"
-          : "Grad School PM");
+          : pathname.startsWith("/applications/")
+            ? "Detail Aplikasi"
+            : "Grad School PM");
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-xs sm:px-6">

@@ -31,6 +31,7 @@ const TABLES = [
   "OutreachAttempt",
   "Community",
   "Tip",
+  "BudgetItem",
   "PrepModule",
   "StudySession",
   "MockTest",

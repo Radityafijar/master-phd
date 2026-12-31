@@ -37,6 +37,8 @@ Default local accounts after seed (from `.env.example`):
 
 Useful commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`.
 
+Production on a VPS: set `.env`, run `npx prisma migrate deploy && npx prisma db seed && npm run build && npm start`, then proxy nginx to the Node process. Worker signing is documented in `docs/worker-guide.md`.
+
 ## Stack
 
 - **Frontend**: Next.js (App Router, TypeScript)

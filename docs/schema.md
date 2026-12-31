@@ -26,6 +26,10 @@ Scholarship and Deadline keep nullable `universityId` / program links so awards 
 
 `IngestEntity` includes the original research entities plus `SUPERVISOR`, `LAB`, `PUBLICATION`, `RESEARCH_AREA`, `RESEARCH_IDEA`, `OUTREACH_ATTEMPT`, `COMMUNITY`, and `TIP`. Ingest endpoints remain MVP 4.
 
+## Budget
+
+`BudgetItem` stores pre-departure cost rows used by `/family`. Sample seed rows are marked `[SAMPLE]`.
+
 ## Seed samples
 
-`seed/seed-data.json` includes a few `[SAMPLE]` rows for labs, supervisors, publications, ideas, outreach, communities, and tips. They are schema fixtures, not verified research.
+`seed/seed-data.json` includes a few `[SAMPLE]` rows for labs, supervisors, publications, ideas, outreach, communities, tips, tasks, prep modules, budget items, and program `familySupport`. They are schema fixtures, not verified research.

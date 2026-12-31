@@ -20,12 +20,42 @@ export async function getGoalById(id: string) {
 export async function listTasks() {
   return prisma.task.findMany({
     include: {
-      milestone: true,
+      milestone: { include: { goal: true } },
       application: { include: { program: true } },
+      prepModule: true,
       deadline: true,
     },
-    orderBy: [{ position: "asc" }, { dueDate: "asc" }],
+    orderBy: [{ priority: "asc" }, { dueDate: "asc" }, { createdAt: "asc" }],
   });
+}
+
+export async function listTaskFormOptions() {
+  const [milestones, applications, prepModules, deadlines] = await Promise.all([
+    prisma.milestone.findMany({
+      include: { goal: true },
+      orderBy: { title: "asc" },
+    }),
+    prisma.application.findMany({
+      include: { program: true },
+      orderBy: { updatedAt: "desc" },
+    }),
+    prisma.prepModule.findMany({ orderBy: { title: "asc" } }),
+    prisma.deadline.findMany({ orderBy: { date: "asc" } }),
+  ]);
+
+  return {
+    milestones: milestones.map((item) => ({
+      id: item.id,
+      title: item.title,
+      goalTitle: item.goal.title,
+    })),
+    applications: applications.map((item) => ({
+      id: item.id,
+      label: `${item.program.name} · ${item.intake ?? "Intake"}`,
+    })),
+    prepModules: prepModules.map((item) => ({ id: item.id, title: item.title })),
+    deadlines: deadlines.map((item) => ({ id: item.id, title: item.title })),
+  };
 }
 
 export async function listApplications() {

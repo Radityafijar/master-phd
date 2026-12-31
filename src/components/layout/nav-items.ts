@@ -54,6 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
     heading: "Project Management",
     items: [
       { href: "/goals", label: "Goals & Milestone", icon: Target },
+      { href: "/tasks", label: "Daftar Tugas", icon: Kanban },
       { href: "/tasks/board", label: "Kanban Tugas", icon: Kanban, ownerOnly: true },
       { href: "/tasks/timeline", label: "Timeline / Gantt", icon: GanttChartSquare },
       {
@@ -100,6 +101,9 @@ export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/calendar") {
     return pathname === "/calendar" || pathname.startsWith("/deadlines");
   }
+  if (href === "/tasks") {
+    return pathname === "/tasks";
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -112,6 +116,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/calendar": "Kalender Deadline",
   "/deadlines": "Deadline",
   "/goals": "Goals & Milestone",
+  "/tasks": "Daftar Tugas",
   "/tasks/board": "Kanban Tugas",
   "/tasks/timeline": "Timeline / Gantt",
   "/applications": "Pipeline Aplikasi",

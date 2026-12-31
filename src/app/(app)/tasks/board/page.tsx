@@ -1,7 +1,9 @@
 import { requireOwnerPage } from "@/lib/owner-page";
-import { listTasks } from "@/lib/queries/later";
+import { listTaskFormOptions, listTasks } from "@/lib/queries/later";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { TaskForm } from "@/components/tasks/task-form";
+import { PriorityBadge } from "@/components/tasks/priority-badge";
 import { formatDateWib } from "@/lib/dates";
 import type { TaskStatus } from "@prisma/client";
 
@@ -16,18 +18,19 @@ const COLUMNS: Array<{ status: TaskStatus; label: string }> = [
 
 export default async function TasksBoardPage() {
   await requireOwnerPage();
-  const tasks = await listTasks();
+  const [tasks, options] = await Promise.all([listTasks(), listTaskFormOptions()]);
 
   return (
     <section className="space-y-6">
       <PageHeader
         title="Kanban Tugas"
-        description="Papan status tugas dari model Task. Drag-and-drop dan CRUD menyusul pada issue #25–#26."
+        description="Papan status tugas. Drag-and-drop menyusul pada issue #25; tugas sudah bisa dibuat dan diubah dari Daftar Tugas."
       />
+      <TaskForm options={options} />
       {tasks.length === 0 ? (
         <EmptyState
           title="Belum ada tugas"
-          description="Kolom Kanban siap dipakai. Tambah tugas akan tersedia setelah MVP 2."
+          description="Buat tugas pertama untuk mengisi kolom Kanban."
         />
       ) : (
         <div className="grid gap-3 overflow-x-auto md:grid-cols-3 xl:grid-cols-6">
@@ -48,8 +51,11 @@ export default async function TasksBoardPage() {
                       className="rounded-lg border border-slate-100 bg-slate-50 p-2 text-sm"
                     >
                       <p className="font-medium text-slate-900">{task.title}</p>
-                      <p className="text-xs text-slate-500">
-                        {task.priority} · {formatDateWib(task.dueDate)}
+                      <div className="mt-2">
+                        <PriorityBadge priority={task.priority} />
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {formatDateWib(task.dueDate)}
                       </p>
                     </li>
                   ))}

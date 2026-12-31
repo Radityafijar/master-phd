@@ -1,24 +1,91 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import type { Prisma, Priority, TaskStatus } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
+import { writeAuditLog } from "@/lib/audit";
+import { parseDateOnly } from "@/lib/dates";
+import { prisma } from "@/lib/db";
 import { requireOwner, requireUser } from "@/lib/rbac";
+import { missingTaskLinkMessage } from "@/lib/task-links";
+import {
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  parseStatusFilter,
+} from "@/lib/task-meta";
 
-export async function GET() {
+const createSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().optional().nullable(),
+  status: z.enum(TASK_STATUSES as [TaskStatus, ...TaskStatus[]]).optional(),
+  priority: z.enum(TASK_PRIORITIES as [Priority, ...Priority[]]).optional(),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
+  milestoneId: z.string().optional().nullable(),
+  applicationId: z.string().optional().nullable(),
+  prepModuleId: z.string().optional().nullable(),
+  deadlineId: z.string().optional().nullable(),
+});
+
+const taskInclude = {
+  milestone: { include: { goal: true } },
+  application: { include: { program: true } },
+  prepModule: true,
+  deadline: true,
+} satisfies Prisma.TaskInclude;
+
+export async function GET(request: Request) {
   const user = requireUser(await getCurrentUser());
-  if (user instanceof Response) {
-    return user;
-  }
+  if (user instanceof Response) return user;
 
-  return NextResponse.json({ tasks: [] });
+  const url = new URL(request.url);
+  const statuses = parseStatusFilter(url.searchParams.get("status"));
+  const where: Prisma.TaskWhereInput = statuses ? { status: { in: statuses } } : {};
+
+  const tasks = await prisma.task.findMany({
+    where,
+    include: taskInclude,
+    orderBy: [{ priority: "asc" }, { dueDate: "asc" }, { createdAt: "asc" }],
+  });
+  return NextResponse.json({ tasks });
 }
 
-export async function POST() {
+export async function POST(request: Request) {
   const user = requireOwner(await getCurrentUser());
-  if (user instanceof Response) {
-    return user;
+  if (user instanceof Response) return user;
+  const parsed = createSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  return NextResponse.json(
-    { error: "Task mutations are not available in MVP 1" },
-    { status: 501 },
-  );
+  const missing = await missingTaskLinkMessage(parsed.data);
+  if (missing) {
+    return NextResponse.json({ error: missing }, { status: 400 });
+  }
+
+  const task = await prisma.task.create({
+    data: {
+      title: parsed.data.title,
+      description: parsed.data.description ?? null,
+      status: parsed.data.status ?? "TODO",
+      priority: parsed.data.priority ?? "P3",
+      startDate: parseDateOnly(parsed.data.startDate),
+      dueDate: parseDateOnly(parsed.data.dueDate),
+      milestoneId: parsed.data.milestoneId || null,
+      applicationId: parsed.data.applicationId || null,
+      prepModuleId: parsed.data.prepModuleId || null,
+      deadlineId: parsed.data.deadlineId || null,
+    },
+    include: taskInclude,
+  });
+
+  await writeAuditLog({
+    actorType: "user",
+    actorId: user.id,
+    action: "task.created",
+    entity: "Task",
+    entityKey: task.id,
+    after: { title: task.title, status: task.status, priority: task.priority },
+  });
+
+  return NextResponse.json({ task }, { status: 201 });
 }

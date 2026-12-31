@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { FundingPriorityBadge } from "@/components/programs/funding-priority-badge";
 import { ComparisonCheckbox } from "@/components/programs/comparison-checkbox";
+import { Badge } from "@/components/ui/badge";
+import { greBadgeLabel, type GreStatus } from "@/lib/gre-detection";
 import { cn } from "@/lib/utils";
 
 type ProgramCardProps = {
@@ -11,6 +13,7 @@ type ProgramCardProps = {
     level: string;
     windowTag: string;
     fundingPriority: number | null;
+    greStatus?: GreStatus;
     university: { name: string; country: string };
   };
 };
@@ -24,6 +27,7 @@ export function ProgramCard({ program }: ProgramCardProps) {
       data-testid="program-card"
       data-country={program.university.country}
       data-priority={program.fundingPriority ?? ""}
+      data-gre={program.greStatus ?? ""}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -42,8 +46,13 @@ export function ProgramCard({ program }: ProgramCardProps) {
         </div>
         <ComparisonCheckbox programId={program.id} />
       </div>
-      <div className="mt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <FundingPriorityBadge priority={program.fundingPriority} />
+        {greBadgeLabel(program.greStatus ?? null) ? (
+          <Badge tone={program.greStatus === "required" ? "red" : "yellow"}>
+            {greBadgeLabel(program.greStatus ?? null)}
+          </Badge>
+        ) : null}
       </div>
     </Card>
   );

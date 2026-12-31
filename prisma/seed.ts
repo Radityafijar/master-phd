@@ -39,6 +39,7 @@ type SeedProgram = {
   primaryNonLpdpFunding?: string | null;
   fundingScoreAdjustment?: number | null;
   englishReq?: string | null;
+  greReq?: string | null;
   tuitionNote?: string | null;
   familySupport?: string | null;
   sourceUrl?: string | null;
@@ -316,6 +317,7 @@ async function main() {
       primaryNonLpdpFunding: program.primaryNonLpdpFunding ?? null,
       fundingScoreAdjustment: program.fundingScoreAdjustment ?? null,
       englishReq: program.englishReq ?? null,
+      greReq: program.greReq ?? null,
       tuitionNote: program.tuitionNote ?? null,
       familySupport: program.familySupport ?? null,
       sourceUrl: program.sourceUrl ?? null,

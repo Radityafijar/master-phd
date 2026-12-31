@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   documents: "Dokumen",
   prep: "Persiapan",
   supervisors: "Supervisor",
+  pipeline: "Pipeline",
   family: "Keluarga",
   goals: "Goals",
   review: "Review Queue",

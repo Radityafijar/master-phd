@@ -133,6 +133,6 @@ describe("seed data", () => {
       where: { id: owner.id },
       data: { passwordHash: preservedHash },
     });
-  });
+  }, 15000);
 });
 

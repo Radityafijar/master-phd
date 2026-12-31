@@ -1,41 +1,69 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import { requireOwnerPage } from "@/lib/owner-page";
-import { listSupervisors } from "@/lib/queries/later";
+import { listSupervisorsDetailed, listUniversityOptions } from "@/lib/queries/supervisors";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Card } from "@/components/ui/card";
+import { SupervisorCard } from "@/components/supervisors/supervisor-card";
+import { SupervisorFilters } from "@/components/supervisors/supervisor-filters";
+import { SupervisorForm } from "@/components/supervisors/supervisor-form";
 
-export default async function SupervisorsPage() {
+export default async function SupervisorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireOwnerPage();
-  const supervisors = await listSupervisors();
+  const params = await searchParams;
+  const status = Array.isArray(params.status) ? params.status[0] : params.status;
+  const [supervisors, universities] = await Promise.all([
+    listSupervisorsDetailed(status),
+    listUniversityOptions(),
+  ]);
 
   return (
     <section className="space-y-6">
       <PageHeader
         title="Supervisor Outreach"
-        description="Daftar supervisor, lab, dan status kontak dari model riset. CRUD dan workflow menyusul pada issue #43–#44."
+        description="Lacak calon supervisor, kecocokan riset, dan status kontak."
+        actions={
+          <Link
+            href="/supervisors/pipeline"
+            className="inline-flex rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Pipeline
+          </Link>
+        }
       />
+      <SupervisorForm universities={universities} />
+      <Suspense>
+        <SupervisorFilters />
+      </Suspense>
       {supervisors.length === 0 ? (
         <EmptyState
           title="Belum ada supervisor"
-          description="Data supervisor akan tampil setelah seed atau ingest riset."
+          description="Tambah supervisor atau ubah filter status."
         />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {supervisors.map((supervisor) => (
-            <Card key={supervisor.id}>
-              <h2 className="font-semibold text-slate-900">{supervisor.name}</h2>
-              <p className="mt-1 text-sm text-slate-600">
-                {supervisor.university?.name ?? "Universitas belum tertaut"}
-                {supervisor.lab ? ` · ${supervisor.lab.name}` : ""}
-              </p>
-              <p className="mt-2 text-xs text-slate-500">
-                {supervisor.outreachStatus} · menerima mahasiswa: {supervisor.acceptingStudents}
-                {supervisor.rankingScore != null ? ` · skor ${supervisor.rankingScore}` : ""}
-              </p>
-              {supervisor.fitNote ? (
-                <p className="mt-2 text-sm text-slate-600">{supervisor.fitNote}</p>
-              ) : null}
-            </Card>
+            <SupervisorCard
+              key={supervisor.id}
+              supervisor={{
+                id: supervisor.id,
+                name: supervisor.name,
+                department: supervisor.department,
+                researchAreas: supervisor.researchAreas,
+                profileUrl: supervisor.profileUrl,
+                fitNote: supervisor.fitNote,
+                outreachStatus: supervisor.outreachStatus,
+                lastContactAt: supervisor.lastContactAt,
+                nextAction: supervisor.nextAction,
+                university: supervisor.university
+                  ? { id: supervisor.university.id, name: supervisor.university.name }
+                  : null,
+              }}
+            />
           ))}
         </div>
       )}

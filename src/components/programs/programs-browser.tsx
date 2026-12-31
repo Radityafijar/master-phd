@@ -10,6 +10,7 @@ type ProgramItem = {
   level: string;
   windowTag: string;
   fundingPriority: number | null;
+  greStatus?: "required" | "optional" | null;
   university: { name: string; country: string };
 };
 

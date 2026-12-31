@@ -1,5 +1,6 @@
 import type { Prisma, WindowTag } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { detectGreStatus, matchesGreFilter, type GreStatus } from "@/lib/gre-detection";
 
 export type ProgramFilters = {
   country?: string;
@@ -8,6 +9,8 @@ export type ProgramFilters = {
   windowTag?: string;
   shortlistTier?: string;
   fundingPriority?: string;
+  universityId?: string;
+  gre?: string;
   showDeprioritized?: boolean;
   hideLpdpFallback?: boolean;
 };
@@ -21,6 +24,7 @@ export type ProgramListItem = {
   windowTag: WindowTag;
   shortlistTier: string;
   fundingPriority: number | null;
+  greStatus?: GreStatus;
   university: {
     name: string;
     country: string;
@@ -45,6 +49,8 @@ export function parseProgramFilters(
     windowTag: get("windowTag") || undefined,
     shortlistTier: get("shortlistTier") || undefined,
     fundingPriority: get("fundingPriority") || undefined,
+    universityId: get("universityId") || undefined,
+    gre: get("gre") || undefined,
     showDeprioritized: get("showDeprioritized") === "true",
     hideLpdpFallback: get("hideLpdpFallback") === "true",
   };
@@ -84,6 +90,9 @@ export function matchesProgramFilters(
       return false;
     }
   }
+  if (!matchesGreFilter(program.greStatus ?? null, filters.gre)) {
+    return false;
+  }
   return true;
 }
 
@@ -107,6 +116,9 @@ function toWhere(filters: ProgramFilters): Prisma.ProgramWhereInput {
   if (filters.country) {
     where.university = { country: filters.country };
   }
+  if (filters.universityId) {
+    where.universityId = filters.universityId;
+  }
   const priorityValues = filters.fundingPriority
     ?.split(",")
     .map((value) => Number(value.trim()))
@@ -126,11 +138,18 @@ function toWhere(filters: ProgramFilters): Prisma.ProgramWhereInput {
 }
 
 export async function listPrograms(filters: ProgramFilters = {}) {
-  return prisma.program.findMany({
+  const programs = await prisma.program.findMany({
     where: toWhere(filters),
-    include: { university: true },
+    include: { university: true, requirements: true },
     orderBy: [{ fundingPriority: "asc" }, { name: "asc" }],
   });
+
+  return programs
+    .map((program) => ({
+      ...program,
+      greStatus: detectGreStatus(program.requirements, program.greReq),
+    }))
+    .filter((program) => matchesProgramFilters(program, filters));
 }
 
 export async function getProgramById(id: string) {

@@ -123,6 +123,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/documents": "Checklist Dokumen",
   "/prep": "Persiapan Belajar",
   "/supervisors": "Supervisor Outreach",
+  "/supervisors/pipeline": "Pipeline Supervisor",
   "/family": "Budget & Keluarga",
   "/research-jobs": "Research Jobs",
   "/review": "Review Queue",

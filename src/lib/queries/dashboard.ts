@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/db";
 import { startOfTodayUtc } from "@/lib/dates";
+import { detectGreStatus } from "@/lib/gre-detection";
+import { checklistProgressValue } from "@/lib/prep-meta";
+import { getWeeklyHours } from "@/lib/queries/weekly-hours";
+import { currentVsTarget, lastNScores } from "@/lib/chart-data";
 
 export async function getDashboardData() {
   const today = startOfTodayUtc();
@@ -11,6 +15,9 @@ export async function getDashboardData() {
     tasks,
     documents,
     pendingReviewCount,
+    weeklyHours,
+    shortlistedPrograms,
+    recentMockTests,
   ] = await Promise.all([
     prisma.deadline.findMany({
       where: { date: { gte: today } },
@@ -24,7 +31,8 @@ export async function getDashboardData() {
     }),
     prisma.prepModule.findMany({
       include: {
-        mockTests: { orderBy: { takenAt: "desc" }, take: 1 },
+        checklist: true,
+        mockTests: { orderBy: { takenAt: "desc" } },
       },
     }),
     prisma.task.groupBy({
@@ -36,6 +44,15 @@ export async function getDashboardData() {
       _count: { status: true },
     }),
     prisma.reviewItem.count({ where: { status: "PENDING_REVIEW" } }),
+    getWeeklyHours(),
+    prisma.program.findMany({
+      where: { shortlistTier: { not: "longlist" } },
+      include: { requirements: true },
+    }),
+    prisma.mockTest.findMany({
+      orderBy: { takenAt: "desc" },
+      take: 5,
+    }),
   ]);
 
   const stageCounts = Object.fromEntries(
@@ -51,6 +68,15 @@ export async function getDashboardData() {
   const taskDone = taskCounts.DONE ?? 0;
   const documentTotal = documents.reduce((sum, row) => sum + row._count.status, 0);
   const documentReady = documentCounts.VERIFIED ?? 0;
+  const greRequiredCount = shortlistedPrograms.filter(
+    (program) => detectGreStatus(program.requirements, program.greReq) === "required",
+  ).length;
+  const preparingGre = prepModules.some((item) => item.type === "GRE");
+  const ielts = prepModules.find((item) => item.type === "IELTS");
+  const scoreComparison = currentVsTarget(
+    ielts?.mockTests[0]?.overall ?? recentMockTests[0]?.overall ?? null,
+    ielts?.targetScore ?? null,
+  );
 
   return {
     deadlines,
@@ -62,7 +88,15 @@ export async function getDashboardData() {
       offered: (stageCounts.OFFER ?? 0) + (stageCounts.ACCEPTED ?? 0),
       total: applications.reduce((sum, row) => sum + row._count.stage, 0),
     },
-    prepModules,
+    prepModules: prepModules.map((prepModule) => ({
+      ...prepModule,
+      checklistProgress: checklistProgressValue(prepModule.checklist),
+    })),
+    weeklyHours,
+    greRequiredCount,
+    preparingGre,
+    recentScores: lastNScores(recentMockTests, 5),
+    scoreComparison,
     tasks: {
       total: taskTotal,
       done: taskDone,

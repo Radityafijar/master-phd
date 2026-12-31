@@ -41,15 +41,13 @@ export function UserMenu({ user }: { user: SessionUser }) {
               {user.role === "OWNER" ? "Owner • Akses Penuh" : "Viewer • Hanya Baca"}
             </Badge>
           </div>
-          {user.role === "OWNER" ? (
-            <Link
-              href="/settings"
-              className="mt-3 block rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-              onClick={() => setOpen(false)}
-            >
-              Pengaturan
-            </Link>
-          ) : null}
+          <Link
+            href="/settings"
+            className="mt-3 block rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+            onClick={() => setOpen(false)}
+          >
+            Pengaturan
+          </Link>
           <Button className="mt-3 w-full" variant="secondary" onClick={logout}>
             Logout
           </Button>

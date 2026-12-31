@@ -218,33 +218,43 @@ async function upsertUsers() {
   const ownerEmail = process.env.OWNER_EMAIL;
   const ownerPassword = process.env.OWNER_INITIAL_PASSWORD;
   if (ownerEmail && ownerPassword) {
-    const ownerHash = await hashPassword(ownerPassword);
-    await prisma.user.upsert({
-      where: { email: ownerEmail },
-      update: { name: "Owner", role: "OWNER", passwordHash: ownerHash },
-      create: {
-        email: ownerEmail,
-        name: "Owner",
-        role: "OWNER",
-        passwordHash: ownerHash,
-      },
-    });
+    const existingOwner = await prisma.user.findUnique({ where: { email: ownerEmail } });
+    if (existingOwner) {
+      await prisma.user.update({
+        where: { email: ownerEmail },
+        data: { name: "Owner", role: "OWNER" },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          email: ownerEmail,
+          name: "Owner",
+          role: "OWNER",
+          passwordHash: await hashPassword(ownerPassword),
+        },
+      });
+    }
   }
 
   const viewerEmail = process.env.VIEWER_EMAIL;
   const viewerPassword = process.env.VIEWER_INITIAL_PASSWORD;
   if (viewerEmail && viewerPassword) {
-    const viewerHash = await hashPassword(viewerPassword);
-    await prisma.user.upsert({
-      where: { email: viewerEmail },
-      update: { name: "Viewer", role: "VIEWER", passwordHash: viewerHash },
-      create: {
-        email: viewerEmail,
-        name: "Viewer",
-        role: "VIEWER",
-        passwordHash: viewerHash,
-      },
-    });
+    const existingViewer = await prisma.user.findUnique({ where: { email: viewerEmail } });
+    if (existingViewer) {
+      await prisma.user.update({
+        where: { email: viewerEmail },
+        data: { name: "Viewer", role: "VIEWER" },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          email: viewerEmail,
+          name: "Viewer",
+          role: "VIEWER",
+          passwordHash: await hashPassword(viewerPassword),
+        },
+      });
+    }
   }
 }
 

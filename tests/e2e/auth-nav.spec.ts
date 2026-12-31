@@ -42,17 +42,17 @@ test("owner can log in and see navigation", async ({ page }) => {
   );
 });
 
-test("viewer cannot see settings", async ({ page }) => {
+test("viewer can open settings for password change", async ({ page }) => {
   await login(page, "viewer@example.com", "viewer-password");
   await openNavIfNeeded(page);
-  await expect(mainNav(page).getByRole("link", { name: "Pengaturan" })).toHaveCount(0);
+  await expect(mainNav(page).getByRole("link", { name: "Pengaturan" })).toBeVisible();
   const closeNav = page.getByRole("complementary").getByRole("button", { name: "Tutup navigasi" });
   if (await closeNav.isVisible()) {
     await closeNav.click();
   }
   await page.getByRole("button", { name: "Menu pengguna" }).click();
   await expect(page.getByRole("menu").getByText("viewer@example.com")).toBeVisible();
-  await expect(page.getByRole("menu").getByRole("link", { name: "Pengaturan" })).toHaveCount(0);
+  await expect(page.getByRole("menu").getByRole("link", { name: "Pengaturan" })).toBeVisible();
 });
 
 test("mobile hamburger opens overlay navigation", async ({ page }) => {

@@ -39,7 +39,9 @@ test("viewer cannot open owner-only worker pages", async ({ page }) => {
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/settings");
-  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Pengaturan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ubah kata sandi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Workers" })).toHaveCount(0);
   await page.goto("/review");
   await expect(page).toHaveURL("/");
 });

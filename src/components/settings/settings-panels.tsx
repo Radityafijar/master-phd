@@ -18,14 +18,20 @@ export function SettingsPanels({
   profile,
   users,
   workers,
+  isOwner,
 }: {
   profile: { name: string; email: string; role: string };
   users: UserRow[];
   workers: WorkerRow[];
+  isOwner: boolean;
 }) {
   const router = useRouter();
   const [name, setName] = useState(profile.name);
   const [message, setMessage] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [viewerEmail, setViewerEmail] = useState("");
   const [viewerName, setViewerName] = useState("");
   const [viewerPassword, setViewerPassword] = useState("");
@@ -44,6 +50,33 @@ export function SettingsPanels({
     });
     setMessage(response.ok ? "Profil disimpan." : "Gagal menyimpan profil.");
     router.refresh();
+  }
+
+  async function changePassword(event: FormEvent) {
+    event.preventDefault();
+    setPasswordMessage(null);
+    if (newPassword.length < 12) {
+      setPasswordMessage("Kata sandi baru minimal 12 karakter.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordMessage("Konfirmasi kata sandi tidak cocok.");
+      return;
+    }
+    const response = await fetch("/api/internal/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+    });
+    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    if (!response.ok) {
+      setPasswordMessage(payload?.error ?? "Gagal mengubah kata sandi.");
+      return;
+    }
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordMessage("Kata sandi berhasil diubah. Sesi lain telah dikeluarkan.");
   }
 
   async function addViewer(event: FormEvent) {
@@ -100,6 +133,52 @@ export function SettingsPanels({
         </form>
       </section>
 
+      <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 className="font-semibold">Ubah kata sandi</h2>
+        <form onSubmit={changePassword} className="mt-3 space-y-3">
+          <label className="block text-sm">
+            Kata sandi saat ini
+            <Input
+              className="mt-1"
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              required
+            />
+          </label>
+          <label className="block text-sm">
+            Kata sandi baru
+            <Input
+              className="mt-1"
+              type="password"
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              required
+              minLength={12}
+            />
+          </label>
+          <label className="block text-sm">
+            Konfirmasi kata sandi baru
+            <Input
+              className="mt-1"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              required
+              minLength={12}
+            />
+          </label>
+          <p className="text-xs text-slate-500">Minimal 12 karakter. Sesi lain akan dikeluarkan setelah berhasil.</p>
+          {passwordMessage ? <p className="text-sm text-slate-700">{passwordMessage}</p> : null}
+          <Button type="submit">Simpan kata sandi</Button>
+        </form>
+      </section>
+
+      {isOwner ? (
+      <>
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="font-semibold">Users</h2>
         <ul className="mt-3 space-y-1 text-sm">
@@ -177,6 +256,8 @@ export function SettingsPanels({
           </a>
         </div>
       </section>
+      </>
+      ) : null}
 
       {secretReveal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">

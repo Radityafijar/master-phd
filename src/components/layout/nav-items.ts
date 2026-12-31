@@ -72,7 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/research-jobs", label: "Research Jobs", icon: Bot, ownerOnly: true },
       { href: "/review", label: "Review Queue", icon: ShieldCheck, ownerOnly: true },
       { href: "/audit", label: "Audit Log", icon: History, ownerOnly: true },
-      { href: "/settings", label: "Pengaturan", icon: Settings, ownerOnly: true },
+      { href: "/settings", label: "Pengaturan", icon: Settings },
     ],
   },
 ];
